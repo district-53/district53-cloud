@@ -38,3 +38,12 @@ infra/secrets/
 .DS_Store
 infra/packer/*/output/
 .vagrant/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+*.tf.off
+old-state/
