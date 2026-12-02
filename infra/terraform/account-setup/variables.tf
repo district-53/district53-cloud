@@ -18,3 +18,8 @@ variable "group_policies" {
     "admins" = ["arn:aws:iam::aws:policy/AdministratorAccess"]
   }
 }
+
+variable "region" {
+  type    = string
+  default = "eu-north-1"
+}
