@@ -24,5 +24,5 @@ variable "db_subnet_cidr" {
 
 variable "nat_instance_type" {
   type    = string
-  default = "t3.nano"
+  default = "t3.micro"
 }
