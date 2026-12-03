@@ -2,7 +2,6 @@ resource "aws_iam_user" "team" {
   for_each = var.team
 
   name = each.key
-  path = "/"
 }
 
 resource "aws_iam_user_login_profile" "team" {
@@ -20,32 +19,37 @@ resource "aws_iam_user_login_profile" "team" {
   }
 }
 
-resource "aws_iam_group" "team" {
-  for_each = var.group_policies
-
-  name = each.key
-  path = "/"
+resource "aws_iam_group" "engineers" {
+  name = "engineers"
 }
 
-resource "aws_iam_group_policy_attachment" "managed" {
-  for_each = var.group_policies
+resource "aws_iam_group" "admins" {
+  name = "admins"
+}
 
-  group      = aws_iam_group.team[each.key].name
+resource "aws_iam_group_policy_attachment" "engineers" {
+  for_each = toset([
+    "arn:aws:iam::aws:policy/ReadOnlyAccess",
+    "arn:aws:iam::aws:policy/SignInLocalDevelopmentAccess",
+    "arn:aws:iam::aws:policy/IAMUserChangePassword",
+  ])
+
+  group      = aws_iam_group.engineers.name
   policy_arn = each.value
 }
 
-resource "aws_iam_group_policy_attachment" "change_password" {
-  for_each = aws_iam_group.team
 
-  group      = each.value.name
-  policy_arn = "arn:aws:iam::aws:policy/IAMUserChangePassword"
+resource "aws_iam_group_policy_attachment" "admins" {
+  group      = aws_iam_group.admins.name
+  policy_arn = "arn:aws:iam::aws:policy/AdministratorAccess"
 }
 
 resource "aws_iam_user_group_membership" "team" {
   for_each = var.team
 
-  user   = aws_iam_user.team[each.key].name
-  groups = [for g in each.value : aws_iam_group.team[g].name]
+  user       = aws_iam_user.team[each.key].name
+  groups     = each.value
+  depends_on = [aws_iam_group.engineers, aws_iam_group.admins]
 }
 
 data "aws_iam_policy_document" "assume_role" {
@@ -62,13 +66,13 @@ data "aws_iam_policy_document" "assume_role" {
 }
 
 resource "aws_iam_role" "jenkins" {
-  name               = "district53-jenkins"
+  name               = "d53-jenkins"
   path               = "/"
   assume_role_policy = data.aws_iam_policy_document.assume_role.json
 }
 
 resource "aws_iam_instance_profile" "jenkins" {
-  name = "district53-jenkins"
+  name = "d53-jenkins"
   role = aws_iam_role.jenkins.name
 }
 
@@ -83,4 +87,19 @@ resource "aws_iam_role_policy_attachment" "jenkins" {
 
   role       = aws_iam_role.jenkins.name
   policy_arn = each.value
+}
+
+
+resource "aws_iam_group_policy" "engineers_ssm" {
+  name  = "ssm-sessions"
+  group = aws_iam_group.engineers.name
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect   = "Allow"
+      Action   = ["ssm:StartSession", "ssm:TerminateSession"]
+      Resource = "*"
+    }]
+  })
 }

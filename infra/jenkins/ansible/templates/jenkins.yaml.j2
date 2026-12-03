@@ -12,23 +12,13 @@ jenkins:
       users:
         - id: "admin"
           password: "{{ jenkins_admin_password }}"
-  nodes:
-    - permanent:
-        name: "host"
-        labelString: "host"
-        remoteFS: 'C:\jenkins-agent'
-        numExecutors: 1
-        launcher:
-          inbound:
-            webSocket: true
-        retentionStrategy: "always"
   authorizationStrategy:
     loggedInUsersCanDoAnything:
       allowAnonymousRead: false
 
 unclassified:
   location:
-    url: "{{ jenkins_url | default('http://192.168.56.30:8080/') }}"
+    url: "{{ jenkins_url | default('http://localhost:8080/') }}"
 
 credentials:
   system:
