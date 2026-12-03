@@ -53,11 +53,6 @@ resource "aws_internet_gateway" "this" {
 resource "aws_route_table" "public" {
   vpc_id = aws_vpc.this.id
 
-  route {
-    cidr_block = "0.0.0.0/0"
-    gateway_id = aws_internet_gateway.this.id
-  }
-
   tags = {
     Name = "${var.name_prefix}-public-rt"
   }
@@ -71,11 +66,6 @@ resource "aws_route_table_association" "public" {
 # App Route Table
 resource "aws_route_table" "app" {
   vpc_id = aws_vpc.this.id
-
-  route {
-    cidr_block           = "0.0.0.0/0"
-    network_interface_id = aws_instance.nat.primary_network_interface_id
-  }
 
   tags = {
     Name = "${var.name_prefix}-app-rt"
@@ -99,4 +89,16 @@ resource "aws_route_table" "db" {
 resource "aws_route_table_association" "db" {
   subnet_id      = aws_subnet.db.id
   route_table_id = aws_route_table.db.id
+}
+
+resource "aws_route" "public_internet" {
+  route_table_id         = aws_route_table.public.id
+  destination_cidr_block = "0.0.0.0/0"
+  gateway_id             = aws_internet_gateway.this.id
+}
+
+resource "aws_route" "app_internet" {
+  route_table_id         = aws_route_table.app.id
+  destination_cidr_block = "0.0.0.0/0"
+  network_interface_id   = aws_instance.nat.primary_network_interface_id
 }
