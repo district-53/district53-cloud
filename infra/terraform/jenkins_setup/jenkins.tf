@@ -1,7 +1,3 @@
-data "aws_iam_instance_profile" "jenkins" {
-  name = "d53-jenkins"
-}
-
 data "aws_ssm_parameter" "ubuntu" {
   name = "/aws/service/canonical/ubuntu/server/26.04/stable/current/amd64/hvm/ebs-gp3/ami-id"
 }
@@ -26,7 +22,7 @@ resource "aws_instance" "jenkins" {
   instance_type          = "c7i-flex.large"
   subnet_id              = module.mgmt_network.app_subnet_id
   vpc_security_group_ids = [aws_security_group.jenkins.id]
-  iam_instance_profile   = data.aws_iam_instance_profile.jenkins.name
+  iam_instance_profile   = "d53-jenkins"
 
   metadata_options {
     http_tokens = "required"
