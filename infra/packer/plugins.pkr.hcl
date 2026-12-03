@@ -1,12 +1,8 @@
 packer {
   required_plugins {
-    virtualbox = {
-      version = "~> 1"
-      source  = "github.com/hashicorp/virtualbox"
-    }
-    vagrant = {
-      version = "~> 1"
-      source  = "github.com/hashicorp/vagrant"
+    amazon = {
+      version = ">= 1.8.4"
+      source  = "github.com/hashicorp/amazon"
     }
   }
 }

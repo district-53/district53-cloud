@@ -1,23 +1,37 @@
+source "amazon-ebs" "app" {
+  region        = var.region
+  instance_type = var.instance_type
+  ssh_username  = "ubuntu"
 
-source "vagrant" "app" {
-  source_path   = "district53/base"
-  provider      = "virtualbox"
-  skip_add      = true   
-  communicator  = "ssh"
-  insert_key    = false
+  source_ami_filter {
+    filters = {
+      name = "d53-base-*"
+    }
+    owners      = ["self"]
+    most_recent = true
+  }
 
-  output_dir = "output/d53-app"
+  ami_name = "d53-app-${local.build_ts}"
+
+  tags = merge(local.common_tags, {
+    Name = "d53-app"
+    Role = "app"
+  })
 }
 
 build {
   name    = "app"
-  sources = ["source.vagrant.app"]
+  sources = ["source.amazon-ebs.app"]
 
   provisioner "shell" {
-    execute_command  = "sudo env {{ .Vars }} bash '{{ .Path }}'"
+    inline = ["cloud-init status --wait"]
+  }
+
+  provisioner "shell" {
+    execute_command = "sudo -E bash '{{ .Path }}'"
     scripts = [
-      "scripts/app_setup.sh",
-      "scripts/cleanup.sh"
+      "scripts/10-app-setup.sh",
+      "scripts/07-cleanup.sh",
     ]
   }
 }

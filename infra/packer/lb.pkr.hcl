@@ -1,24 +1,37 @@
+source "amazon-ebs" "lb" {
+  region        = var.region
+  instance_type = var.instance_type
+  ssh_username  = "ubuntu"
 
-source "vagrant" "lb" {
-    source_path   = "district53/base"
-    provider      = "virtualbox"
-    skip_add      = true   
-    communicator  = "ssh"
-    insert_key    = false
+  source_ami_filter {
+    filters = {
+      name = "d53-base-*"
+    }
+    owners      = ["self"]
+    most_recent = true
+  }
 
-    output_dir = "output/d53-lb"
+  ami_name = "d53-lb-${local.build_ts}"
+
+  tags = merge(local.common_tags, {
+    Name = "d53-lb"
+    Role = "lb"
+  })
 }
 
-
 build {
-    name    = "lb"
-    sources = ["source.vagrant.lb"]
+  name    = "lb"
+  sources = ["source.amazon-ebs.lb"]
 
-    provisioner "shell" {
-        execute_command  = "sudo env {{ .Vars }} bash '{{ .Path }}'"
-        scripts = [
-        "scripts/lb_setup.sh",
-        "scripts/cleanup.sh"
-        ]
-    }
+  provisioner "shell" {
+    inline = ["cloud-init status --wait"]
+  }
+
+  provisioner "shell" {
+    execute_command = "sudo -E bash '{{ .Path }}'"
+    scripts = [
+      "scripts/08-lb-setup.sh",
+      "scripts/07-cleanup.sh",
+    ]
+  }
 }
