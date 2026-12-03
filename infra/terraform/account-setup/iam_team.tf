@@ -38,6 +38,7 @@ resource "aws_iam_group_policy_attachment" "engineers" {
   policy_arn = each.value
 }
 
+
 resource "aws_iam_group_policy_attachment" "admins" {
   group      = aws_iam_group.admins.name
   policy_arn = "arn:aws:iam::aws:policy/AdministratorAccess"
@@ -86,4 +87,19 @@ resource "aws_iam_role_policy_attachment" "jenkins" {
 
   role       = aws_iam_role.jenkins.name
   policy_arn = each.value
+}
+
+
+resource "aws_iam_group_policy" "engineers_ssm" {
+  name  = "ssm-sessions"
+  group = aws_iam_group.engineers.name
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect   = "Allow"
+      Action   = ["ssm:StartSession", "ssm:TerminateSession"]
+      Resource = "*"
+    }]
+  })
 }
