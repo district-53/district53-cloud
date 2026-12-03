@@ -8,7 +8,3 @@ module "network" {
   app_subnet_cidr    = var.app_subnet_cidr
   db_subnet_cidr     = var.db_subnet_cidr
 }
-
-output "network" {
-  value = module.network
-}
