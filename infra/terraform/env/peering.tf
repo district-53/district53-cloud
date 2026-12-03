@@ -1,0 +1,39 @@
+data "aws_vpc" "mgmt" {
+  filter {
+    name   = "tag:Name"
+    values = ["d53-mgmt-vpc"]
+  }
+}
+
+data "aws_route_table" "mgmt_app" {
+  filter {
+    name   = "tag:Name"
+    values = ["d53-mgmt-app-rt"]
+  }
+}
+
+resource "aws_vpc_peering_connection" "mgmt" {
+  vpc_id      = module.network.vpc_id
+  peer_vpc_id = data.aws_vpc.mgmt.id
+  auto_accept = true
+
+  tags = { Name = "d53-${var.env}-mgmt" }
+}
+
+resource "aws_route" "to_mgmt" {
+  for_each = {
+    public = module.network.public_route_table_id
+    app    = module.network.app_route_table_id
+    db     = module.network.db_route_table_id
+  }
+
+  route_table_id            = each.value
+  destination_cidr_block    = data.aws_vpc.mgmt.cidr_block
+  vpc_peering_connection_id = aws_vpc_peering_connection.mgmt.id
+}
+
+resource "aws_route" "mgmt_to_env" {
+  route_table_id            = data.aws_route_table.mgmt_app.id
+  destination_cidr_block    = module.network.vpc_cidr
+  vpc_peering_connection_id = aws_vpc_peering_connection.mgmt.id
+}

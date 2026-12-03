@@ -17,3 +17,15 @@ output "app_subnet_id" {
 output "db_subnet_id" {
   value = aws_subnet.db.id
 }
+
+output "public_route_table_id" {
+  value = aws_route_table.public.id
+}
+
+output "app_route_table_id" {
+  value = aws_route_table.app.id
+}
+
+output "db_route_table_id" {
+  value = aws_route_table.db.id
+}

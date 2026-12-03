@@ -1,8 +1,5 @@
-data "aws_subnet" "app" {
-  filter {
-    name   = "tag:Name"
-    values = ["d53-dev-app"]
-  }
+data "aws_iam_instance_profile" "jenkins" {
+  name = "d53-jenkins"
 }
 
 data "aws_ssm_parameter" "ubuntu" {
@@ -12,7 +9,7 @@ data "aws_ssm_parameter" "ubuntu" {
 resource "aws_security_group" "jenkins" {
   name        = "d53-jenkins"
   description = "Only SSM"
-  vpc_id      = data.aws_subnet.app.vpc_id
+  vpc_id      = module.mgmt_network.vpc_id
 
   egress {
     from_port   = 0
@@ -27,9 +24,9 @@ resource "aws_security_group" "jenkins" {
 resource "aws_instance" "jenkins" {
   ami                    = data.aws_ssm_parameter.ubuntu.value
   instance_type          = "c7i-flex.large"
-  subnet_id              = data.aws_subnet.app.id
+  subnet_id              = module.mgmt_network.app_subnet_id
   vpc_security_group_ids = [aws_security_group.jenkins.id]
-  iam_instance_profile   = aws_iam_instance_profile.jenkins.name
+  iam_instance_profile   = data.aws_iam_instance_profile.jenkins.name
 
   metadata_options {
     http_tokens = "required"
@@ -49,8 +46,4 @@ resource "aws_instance" "jenkins" {
     Name = "d53-jenkins"
     Role = "jenkins"
   }
-}
-
-output "jenkins_instance_id" {
-  value = aws_instance.jenkins.id
 }
