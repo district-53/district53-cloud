@@ -1,5 +1,11 @@
 pipeline {
     agent any
+
+    options {
+        disableConcurrentBuilds()
+        timeout(time: 1, unit: 'MINUTES')
+    }
+
     parameters {
         choice(name: 'ENV', choices: ['dev', 'stage', 'prod'], description: 'Environment')
         choice(name: 'ACTION', choices: ['plan', 'apply', 'stop', 'start'], description: 'What to do')
@@ -28,7 +34,9 @@ pipeline {
         stage('Approve') {
             when { expression { params.ACTION == 'apply' } }
             steps {
-                input(message: "Apply this plan to ${params.ENV}?", ok: 'Apply')
+                timeout(time: 30, unit: 'MINUTES') {
+                    input(message: "Apply this plan to ${params.ENV}?", ok: 'Apply')
+                }
             }
         }
 
