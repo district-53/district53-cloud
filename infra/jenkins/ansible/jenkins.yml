@@ -1,4 +1,4 @@
-- name: Configure Jenkins
+﻿- name: Configure Jenkins
   hosts: jenkins
   become: true
 
@@ -88,7 +88,7 @@
         owner: jenkins
         group: jenkins
         mode: "0755"
-        
+
     - name: Folder for the Jenkins systemd override
       ansible.builtin.file:
         path: /etc/systemd/system/jenkins.service.d
