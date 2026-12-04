@@ -2,7 +2,15 @@ source "amazon-ebs" "app" {
   region        = var.region
   instance_type = var.instance_type
   ssh_username  = "ubuntu"
-
+  subnet_filter {
+    filters = {
+      "tag:Name" = var.build_subnet_name
+    }
+  }
+  associate_public_ip_address           = false
+  ssh_interface                         = "private_ip"
+  temporary_security_group_source_cidrs = [var.build_ssh_cidr]
+  
   source_ami_filter {
     filters = {
       name = "d53-base-*"
