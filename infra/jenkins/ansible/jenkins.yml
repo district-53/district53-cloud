@@ -1,4 +1,4 @@
-- name: Configure Jenkins
+﻿- name: Configure Jenkins
   hosts: jenkins
   become: true
 
@@ -7,6 +7,8 @@
     plugin_manager_jar: /opt/jenkins-plugin-manager.jar
     jenkins_repo_url: https://github.com/district-53/district53-cloud.git
     jenkins_pipelines_branch: main
+    terraform_version: "1.15.8"
+    packer_version: "1.16.3"
 
   tasks:
     - name: Check that the secrets are set
@@ -26,8 +28,34 @@
           - openjdk-21-jre-headless
           - git
           - ansible
+          - unzip
+          - make
+          - python3-boto3
         state: present
         update_cache: true
+
+    - name: Install Terraform and Packer (pinned versions)
+      ansible.builtin.unarchive:
+        src: "https://releases.hashicorp.com/{{ item.name }}/{{ item.version }}/{{ item.name }}_{{ item.version }}_linux_amd64.zip"
+        dest: /usr/local/bin
+        remote_src: true
+        include: ["{{ item.name }}"]
+        creates: "/usr/local/bin/{{ item.name }}"
+      loop:
+        - { name: terraform, version: "{{ terraform_version }}" }
+        - { name: packer, version: "{{ packer_version }}" }
+
+    - name: Download AWS CLI v2
+      ansible.builtin.unarchive:
+        src: https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip
+        dest: /opt
+        remote_src: true
+        creates: /opt/aws/install
+
+    - name: Install AWS CLI v2
+      ansible.builtin.command: /opt/aws/install --update
+      args:
+        creates: /usr/local/bin/aws
 
     - name: Folder for apt keys
       ansible.builtin.file:
@@ -52,6 +80,14 @@
         name: jenkins
         state: present
         update_cache: true
+
+    - name: Terraform provider cache
+      ansible.builtin.file:
+        path: /var/lib/jenkins/.terraform.d/plugin-cache
+        state: directory
+        owner: jenkins
+        group: jenkins
+        mode: "0755"
 
     - name: Folder for the Jenkins systemd override
       ansible.builtin.file:
