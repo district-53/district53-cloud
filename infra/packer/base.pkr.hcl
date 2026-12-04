@@ -49,6 +49,7 @@ build {
       "scripts/04-install-consul.sh",
       "scripts/05-install-ssm-agent.sh",
       "scripts/12-add_user_ansible.sh",
+      "scripts/13-add-datadog-agent.sh",
       "scripts/07-cleanup.sh"
     ]
   }
