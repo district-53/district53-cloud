@@ -23,6 +23,18 @@ variable "git_commit" {
   default = "unknown"
 }
 
+variable "build_subnet_name" {
+  description = "Subnet where the temporary build instance runs"
+  type        = string
+  default     = "d53-mgmt-app"
+}
+
+variable "build_ssh_cidr" {
+  description = "Only in Jenkins subnet may SSH into the build instance"
+  type        = string
+  default     = "10.0.2.0/24" # the Jenkins subnet
+}
+
 locals {
   build_ts   = formatdate("YYYYMMDD-hhmm", timestamp())
   build_date = formatdate("YYYY-MM-DD", timestamp())
