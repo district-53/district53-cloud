@@ -1,0 +1,16 @@
+plugin: amazon.aws.aws_ec2
+regions:
+  - eu-north-1
+filters:
+  tag:Project: district53
+  tag:Env: dev
+  instance-state-name: running
+hostnames:
+  - private-ip-address
+compose:
+  ansible_host: private_ip_address
+groups:
+  lb: tags.Role == 'lb'
+  db: tags.Role == 'db'
+  consul: tags.Role == 'consul'
+  apps: tags.Role == 'app'
