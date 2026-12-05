@@ -30,7 +30,7 @@ variable "db_subnet_cidr" {
 
 
 variable "project" {
-  type    = string
+  type = string
 }
 
 variable "ami_filter_owners" {
@@ -41,12 +41,12 @@ variable "ami_filter_owners" {
 
 #lb
 
-variable "lb_ami_filter_name" { 
-  type = string 
+variable "lb_ami_filter_name" {
+  type = string
 }
 
 variable "lb_instance_type" {
-  type = string 
+  type = string
 }
 
 variable "lb_security_group_ids" {
@@ -60,12 +60,12 @@ variable "lb_iam_instance_profile" {
 
 #db
 
-variable "db_ami_filter_name" { 
-  type = string 
+variable "db_ami_filter_name" {
+  type = string
 }
 
 variable "db_instance_type" {
-  type = string 
+  type = string
 }
 
 variable "db_security_group_ids" {
@@ -79,12 +79,12 @@ variable "db_iam_instance_profile" {
 
 #app
 
-variable "app_ami_filter_name" { 
-  type = string 
+variable "app_ami_filter_name" {
+  type = string
 }
 
 variable "app_instance_type" {
-  type = string 
+  type = string
 }
 
 variable "app_security_group_ids" {
@@ -99,12 +99,12 @@ variable "app_iam_instance_profile" {
 
 #consul
 
-variable "consul_ami_filter_name" { 
-  type = string 
+variable "consul_ami_filter_name" {
+  type = string
 }
 
 variable "consul_instance_type" {
-  type = string 
+  type = string
 }
 
 variable "consul_security_group_ids" {

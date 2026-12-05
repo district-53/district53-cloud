@@ -1,9 +1,9 @@
 variable "project" {
-    type = string
+  type = string
 }
 
 variable "env" {
-    type = string
+  type = string
 }
 
 variable "role" {
@@ -12,27 +12,27 @@ variable "role" {
 
 
 variable "ami_filter_name" {
-    type = string
+  type = string
 }
 
 variable "ami_filter_owners" {
-    type = list(string)
+  type = list(string)
 }
 
 variable "instance_type" {
-    type = string
+  type = string
 }
 
 variable "subnet_id" {
-    type = string
+  type = string
 }
 
 variable "security_group_ids" {
-    type = list(string)
+  type = list(string)
 }
 
 variable "iam_instance_profile" {
-    type = string
+  type = string
 }
 
 
