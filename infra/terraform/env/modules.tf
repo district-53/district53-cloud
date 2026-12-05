@@ -20,7 +20,7 @@ module "lb" {
   instance_type        = var.lb_instance_type
   subnet_id            = module.network.public_subnet_id
   security_group_ids   = var.lb_security_group_ids
-  iam_instance_profile = var.lb_iam_instance_profile
+  iam_instance_profile = aws_iam_instance_profile.node.name
 }
 
 
@@ -36,7 +36,7 @@ module "db" {
   instance_type        = var.db_instance_type
   subnet_id            = module.network.db_subnet_id
   security_group_ids   = var.db_security_group_ids
-  iam_instance_profile = var.db_iam_instance_profile
+  iam_instance_profile = aws_iam_instance_profile.node.name
 }
 
 
@@ -52,11 +52,12 @@ module "app" {
   instance_type        = var.app_instance_type
   subnet_id            = module.network.app_subnet_id
   security_group_ids   = var.app_security_group_ids
-  iam_instance_profile = var.app_iam_instance_profile
+  iam_instance_profile = aws_iam_instance_profile.node.name
 }
 
 
 module "consul" {
+  count  = 3
   source = "../modules/instance"
 
   project              = var.project
@@ -67,5 +68,5 @@ module "consul" {
   instance_type        = var.consul_instance_type
   subnet_id            = module.network.app_subnet_id
   security_group_ids   = var.consul_security_group_ids
-  iam_instance_profile = var.consul_iam_instance_profile
+  iam_instance_profile = aws_iam_instance_profile.node.name
 }
