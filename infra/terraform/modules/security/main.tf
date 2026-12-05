@@ -1,5 +1,5 @@
 resource "aws_security_group" "role" {
-  for_each = toset(var.sg_roles)
+  for_each = toset(var.roles)
 
   name        = "${var.name_prefix}-${each.key}"
   description = "${each.key} security group"
@@ -18,7 +18,7 @@ resource "aws_vpc_security_group_egress_rule" "all" {
 }
 
 resource "aws_vpc_security_group_ingress_rule" "rule" {
-  for_each = var.sg_rules
+  for_each = var.rules
 
   security_group_id            = aws_security_group.role[each.value.sg].id
   referenced_security_group_id = each.value.source_sg == null ? null : aws_security_group.role[each.value.source_sg].id

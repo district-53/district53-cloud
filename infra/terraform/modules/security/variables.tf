@@ -10,11 +10,11 @@ variable "vpc_cidr" {
   type = string
 }
 
-variable "sg_roles" {
+variable "roles" {
   type = list(string)
 }
 
-variable "sg_rules" {
+variable "rules" {
   type = map(object({
     sg          = string
     port        = number

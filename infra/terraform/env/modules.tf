@@ -8,3 +8,13 @@ module "network" {
   app_subnet_cidr    = var.app_subnet_cidr
   db_subnet_cidr     = var.db_subnet_cidr
 }
+
+module "security" {
+  source = "../modules/security"
+
+  name_prefix = "d53-${var.env}"
+  vpc_id      = module.network.vpc_id
+  vpc_cidr    = module.network.vpc_cidr
+  roles       = var.sg_roles
+  rules       = var.sg_rules
+}

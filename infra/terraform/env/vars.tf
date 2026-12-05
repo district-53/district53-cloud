@@ -27,3 +27,18 @@ variable "app_subnet_cidr" {
 variable "db_subnet_cidr" {
   type = string
 }
+
+variable "sg_roles" {
+  type = list(string)
+}
+
+variable "sg_rules" {
+  type = map(object({
+    sg          = string
+    port        = number
+    protocol    = string
+    description = string
+    cidr        = optional(string)
+    source_sg   = optional(string)
+  }))
+}
