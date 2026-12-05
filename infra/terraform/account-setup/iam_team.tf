@@ -103,3 +103,17 @@ resource "aws_iam_group_policy" "engineers_ssm" {
     }]
   })
 }
+
+resource "aws_iam_group_policy" "engineers_tf_lock" {
+  name  = "terraform-state-lock"
+  group = aws_iam_group.engineers.name
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect   = "Allow"
+      Action   = ["s3:PutObject", "s3:DeleteObject"]
+      Resource = "arn:aws:s3:::d53-tfstate-997969683865/*.tflock"
+    }]
+  })
+}

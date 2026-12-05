@@ -1,11 +1,9 @@
-List selectImage() {
-    def images = []
-    if (params.db)      { images.add('db') }
-    if (params.app)     { images.add('app') }
-    if (params.lb)      { images.add('lb') }
+List selectImages() {
+    def images = ['app', 'db', 'lb'].findAll { params[it] }
 
-    def baseMissing = bat(script: 'vagrant box list | grep -q "^district53/base "', returnStatus: true) != 0
-    if (params.base || (!images.isEmpty() && baseMissing)) {
+    def baseCount = sh(script: "aws ec2 describe-images --owners self --filters Name=tag:Role,Values=base --query 'length(Images)' --output text", returnStdout: true).trim()
+    
+    if (params.base || (!images.isEmpty() && baseCount == '0')) {
         images.add(0, 'base')
     }
 
@@ -15,20 +13,26 @@ List selectImage() {
 }
 
 pipeline {
-    agent { label 'host' }
+    agent any
+
+    options {
+        disableConcurrentBuilds()
+        timeout(time: 30, unit: 'MINUTES')
+    }
+
     parameters {
         booleanParam(name: 'base', defaultValue: false, description: 'Rebuild the base image')
         booleanParam(name: 'db', defaultValue: false, description: 'db image')
-        booleanParam(name: 'app', defaultValue: false, description: 'app image: app1, app2')
+        booleanParam(name: 'app', defaultValue: false, description: 'app image')
         booleanParam(name: 'lb', defaultValue: false, description: 'lb image')
-        choice(name: 'action', choices: ['validate', 'build'], description: 'validate = check templates only, build = build and add boxes')
+        choice(name: 'ACTION', choices: ['validate', 'build'], description: 'validate = check templates, build = build AMIs')
     }
 
     stages {
         stage('Init') {
             steps {
                 dir('infra/packer') {
-                    bat('packer init .')
+                    sh 'packer init .'
                 }
             }
         }
@@ -37,7 +41,7 @@ pipeline {
             steps {
                 dir('infra/packer') {
                     withCredentials([sshUserPrivateKey(credentialsId: 'ansible-ssh-key', keyFileVariable: 'SSH_KEY')]) {
-                        bat('mkdir -p keys && ssh-keygen -y -f "$SSH_KEY" > keys/ansible.pub')
+                        sh 'mkdir -p keys && ssh-keygen -y -f "$SSH_KEY" > keys/ansible.pub'
                     }
                 }
             }
@@ -46,34 +50,19 @@ pipeline {
         stage('Validate') {
             steps {
                 dir('infra/packer') {
-                    script {
-                        for (img in selectImage()) {
-                            if (img == 'base') {
-                                bat('packer validate base.pkr.hcl')
-                            } else {
-                                bat("packer validate -syntax-only ${img}.pkr.hcl")
-                            }
-                        }
-                    }
+                    sh "packer validate -var git_commit=${env.GIT_COMMIT} ."
                 }
             }
         }
 
-        stage('Build and add') {
-            when { expression { params.action == 'build' } }
+        stage('Build') {
+            when { expression { params.ACTION == 'build' } }
             steps {
                 dir('infra/packer') {
                     script {
-                        def boxFiles = [
-                            base: 'output/d53-base/d53-base-v1.box',
-                            db: 'output/d53-db/package.box',
-                            app: 'output/d53-app/package.box',
-                            lb: 'output/d53-lb/package.box',
-                            jenkins: 'output/jenkins/package.box',
-                        ]
-                        for (img in selectImage()) {
-                            bat("packer build -force ${img}.pkr.hcl")
-                            bat("vagrant box add --force --name district53/${img} ${boxFiles[img]}")
+                        builtImages = selectImages()
+                        for (img in builtImages) {
+                            sh "packer build -only='${img}.*' -var git_commit=${env.GIT_COMMIT} ."
                         }
                     }
                 }

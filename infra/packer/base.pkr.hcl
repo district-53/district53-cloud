@@ -4,7 +4,15 @@ source "amazon-ebs" "base" {
   region        = var.region
   instance_type = var.instance_type
   ssh_username = "ubuntu"
-
+  subnet_filter {
+    filters = {
+      "tag:Name" = var.build_subnet_name
+    }
+  }
+  associate_public_ip_address           = false
+  ssh_interface                         = "private_ip"
+  temporary_security_group_source_cidrs = [var.build_ssh_cidr]
+  
   source_ami_filter {
     filters = {
       name                = "ubuntu/images/hvm-ssd-gp3/ubuntu-resolute-26.04-amd64-server-*"
@@ -41,6 +49,7 @@ build {
       "scripts/04-install-consul.sh",
       "scripts/05-install-ssm-agent.sh",
       "scripts/12-add_user_ansible.sh",
+      "scripts/13-add-datadog-agent.sh",
       "scripts/07-cleanup.sh"
     ]
   }
