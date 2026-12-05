@@ -12,7 +12,7 @@ infra/jenkins/.vagrant/
 *.box
 # Vagrant local state
 infra/.vagrant/
-
+packer.exe
 # Python cache & compiled files
 __pycache__/
 *.py[cod]

@@ -15,6 +15,15 @@ jenkins:
   authorizationStrategy:
     loggedInUsersCanDoAnything:
       allowAnonymousRead: false
+  globalNodeProperties:
+    - envVars:
+        env:
+          - key: AWS_DEFAULT_REGION
+            value: eu-north-1
+          - key: TF_PLUGIN_CACHE_DIR
+            value: /var/lib/jenkins/.terraform.d/plugin-cache
+          - key: TF_IN_AUTOMATION
+            value: "1"
 
 unclassified:
   location:

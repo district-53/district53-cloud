@@ -1,61 +1,82 @@
-String selectedVms() {
-    def vms = []
-    if (params.db)     { vms.add('db') }
-    if (params.consul) { vms.add('consul') }
-    if (params.app1)   { vms.add('app1') }
-    if (params.app2)   { vms.add('app2') }
-    if (params.lb)     { vms.add('lb') }
-    if (vms.isEmpty()) { error('Select at least one VM') }
-
-    return vms.join(' ')
-}
-
 pipeline {
-    agent { label 'host' }
+    agent any
+
+    options {
+        disableConcurrentBuilds()
+        timeout(time: 20, unit: 'MINUTES')
+    }
+
     parameters {
-        booleanParam(name: 'db', defaultValue: false, description: 'db VM')
-        booleanParam(name: 'consul', defaultValue: false, description: 'consul VM')
-        booleanParam(name: 'app1', defaultValue: false, description: 'app1 VM')
-        booleanParam(name: 'app2', defaultValue: false, description: 'app2 VM')
-        booleanParam(name: 'lb', defaultValue: false, description: 'lb VM')
-        choice(name: 'action', choices: ['up', 'reload', 'halt', 'destroy'], description: 'what to do with the selected VMs')
+        choice(name: 'ENV', choices: ['dev', 'stage', 'prod'], description: 'Environment')
+        choice(name: 'ACTION', choices: ['plan', 'apply', 'stop', 'start'], description: 'What to do')
     }
 
     stages {
-        stage('Destroy') {
-            when { expression { params.action == 'destroy' } }
+        stage('Init') {
+            when { expression { params.ACTION in ['plan', 'apply'] } }
             steps {
-                dir('infra/vms') {
-                    bat("vagrant destroy -f ${selectedVms()}")
+                dir('infra/terraform/env') {
+                    sh('terraform init -input=false')
+                    sh("terraform workspace select ${params.ENV}")
                 }
             }
         }
 
-        stage('Up') {
-            when { expression { params.action == 'up' } }
+        stage('Plan') {
+            when { expression { params.ACTION in ['plan', 'apply'] } }
             steps {
-                dir('infra/vms') {
-                    bat("vagrant up ${selectedVms()}")
+                dir('infra/terraform/env') {
+                    sh("terraform plan -input=false -var-file=workspace_vars/${params.ENV}.tfvars -out=${params.ENV}.tfplan")
                 }
             }
         }
 
-        stage('Reload') {
-            when { expression { params.action == 'reload' } }
+        stage('Approve') {
+            when { expression { params.ACTION == 'apply' } }
             steps {
-                dir('infra/vms') {
-                    bat("vagrant reload ${selectedVms()}")
+                timeout(time: 30, unit: 'MINUTES') {
+                    input(message: "Apply this plan to ${params.ENV}?", ok: 'Apply')
                 }
             }
         }
 
-        stage('Halt') {
-            when { expression { params.action == 'halt' } }
+        stage('Apply') {
+            when { expression { params.ACTION == 'apply' } }
             steps {
-                dir('infra/vms') {
-                    bat("vagrant halt ${selectedVms()}")
+                dir('infra/terraform/env') {
+                    sh("terraform apply -input=false ${params.ENV}.tfplan")
                 }
             }
+        }
+
+        stage('Stop') {
+            when { expression { params.ACTION == 'stop' } }
+            steps {
+                sh """
+                    ids=\$(aws ec2 describe-instances \
+                      --filters "Name=tag:Env,Values=${params.ENV}" "Name=instance-state-name,Values=running" \
+                      --query 'Reservations[].Instances[].InstanceId' --output text)
+                    if [ -n "\$ids" ]; then aws ec2 stop-instances --instance-ids \$ids; else echo "Nothing to stop"; fi
+                """
+            }
+        }
+
+        stage('Start') {
+            when { expression { params.ACTION == 'start' } }
+            steps {
+                sh """
+                    ids=\$(aws ec2 describe-instances \
+                      --filters "Name=tag:Env,Values=${params.ENV}" "Name=instance-state-name,Values=stopped" \
+                      --query 'Reservations[].Instances[].InstanceId' --output text)
+                    if [ -n "\$ids" ]; then aws ec2 start-instances --instance-ids \$ids; else echo "Nothing to start"; fi
+                """
+            }
+        }
+    }
+
+    post {
+        cleanup {
+            cleanWs()
         }
     }
 }
