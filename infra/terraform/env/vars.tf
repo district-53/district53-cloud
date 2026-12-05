@@ -43,88 +43,11 @@ variable "sg_rules" {
   }))
 }
 
-variable "project" {
-  type = string
-}
-
-variable "ami_filter_owners" {
-  type = list(string)
-}
-
-
-
-#lb
-
-variable "lb_ami_filter_name" {
-  type = string
-}
-
-variable "lb_instance_type" {
-  type = string
-}
-
-variable "lb_security_group_ids" {
-  type = list(string)
-}
-
-variable "lb_iam_instance_profile" {
-  type = string
-}
-
-
-#db
-
-variable "db_ami_filter_name" {
-  type = string
-}
-
-variable "db_instance_type" {
-  type = string
-}
-
-variable "db_security_group_ids" {
-  type = list(string)
-}
-
-variable "db_iam_instance_profile" {
-  type = string
-}
-
-
-#app
-
-variable "app_ami_filter_name" {
-  type = string
-}
-
-variable "app_instance_type" {
-  type = string
-}
-
-variable "app_security_group_ids" {
-  type = list(string)
-}
-
-variable "app_iam_instance_profile" {
-  type = string
-}
-
-
-
-#consul
-
-variable "consul_ami_filter_name" {
-  type = string
-}
-
-variable "consul_instance_type" {
-  type = string
-}
-
-variable "consul_security_group_ids" {
-  type = list(string)
-}
-
-variable "consul_iam_instance_profile" {
-  type = string
+variable "instances" {
+  type = map(object({
+    count  = number
+    ami    = string
+    type   = string
+    subnet = string
+  }))
 }

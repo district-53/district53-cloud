@@ -1,14 +1,15 @@
 data "aws_ami" "instance" {
   most_recent = true
-  owners      = var.ami_filter_owners
+  owners      = ["self"]
 
   filter {
     name   = "name"
-    values = [var.ami_filter_name]
+    values = [var.ami_name]
   }
 }
 
 resource "aws_instance" "instance" {
+  count                  = var.instance_count
   ami                    = data.aws_ami.instance.id
   instance_type          = var.instance_type
   subnet_id              = var.subnet_id
@@ -25,11 +26,12 @@ resource "aws_instance" "instance" {
   }
 
   tags = {
-    Name    = "${var.project}-${var.env}-${var.role}"
-    Project = var.project
-    Env     = var.env
-    Role    = var.role
+    Name = "${var.name_prefix}-${var.role}-${count.index + 1}"
+    Role = var.role
   }
 
+  lifecycle {
+    ignore_changes = [ami]
+  }
 }
 
