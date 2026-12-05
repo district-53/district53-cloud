@@ -8,3 +8,64 @@ module "network" {
   app_subnet_cidr    = var.app_subnet_cidr
   db_subnet_cidr     = var.db_subnet_cidr
 }
+
+module "lb" {
+  source = "../modules/instance"
+
+  project = var.project
+  env = var.env
+  role = "lb"
+  ami_filter_name = var.lb_ami_filter_name
+  ami_filter_owners = var.ami_filter_owners
+  instance_type = var.lb_instance_type
+  subnet_id = module.network.public_subnet_id
+  security_group_ids = var.lb_security_group_ids
+  iam_instance_profile = var.lb_iam_instance_profile
+}
+
+
+
+module "db" {
+  source = "../modules/instance"
+
+  project = var.project
+  env = var.env
+  role = "db"
+  ami_filter_name = var.db_ami_filter_name
+  ami_filter_owners = var.ami_filter_owners
+  instance_type = var.db_instance_type
+  subnet_id = module.network.public_subnet_id
+  security_group_ids = var.db_security_group_ids
+  iam_instance_profile = var.db_iam_instance_profile
+}
+
+
+module "app" {
+  count = 2
+  source = "../modules/instance"
+
+  project = var.project
+  env = var.env
+  role = "app"
+  ami_filter_name = var.app_ami_filter_name
+  ami_filter_owners = var.ami_filter_owners
+  instance_type = var.app_instance_type
+  subnet_id = module.network.public_subnet_id
+  security_group_ids = var.app_security_group_ids
+  iam_instance_profile = var.app_iam_instance_profile
+}
+
+
+module "consul" {
+  source = "../modules/instance"
+
+  project = var.project
+  env = var.env
+  role = "consul"
+  ami_filter_name = var.consul_ami_filter_name
+  ami_filter_owners = var.ami_filter_owners
+  instance_type = var.consul_instance_type
+  subnet_id = module.network.public_subnet_id
+  security_group_ids = var.consul_security_group_ids
+  iam_instance_profile = var.consul_iam_instance_profile
+}
