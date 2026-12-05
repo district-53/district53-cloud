@@ -34,7 +34,7 @@ module "db" {
   ami_filter_name = var.db_ami_filter_name
   ami_filter_owners = var.ami_filter_owners
   instance_type = var.db_instance_type
-  subnet_id = module.network.public_subnet_id
+  subnet_id = module.network.db_subnet_id
   security_group_ids = var.db_security_group_ids
   iam_instance_profile = var.db_iam_instance_profile
 }
@@ -50,7 +50,7 @@ module "app" {
   ami_filter_name = var.app_ami_filter_name
   ami_filter_owners = var.ami_filter_owners
   instance_type = var.app_instance_type
-  subnet_id = module.network.public_subnet_id
+  subnet_id = module.network.app_subnet_id
   security_group_ids = var.app_security_group_ids
   iam_instance_profile = var.app_iam_instance_profile
 }
@@ -65,7 +65,7 @@ module "consul" {
   ami_filter_name = var.consul_ami_filter_name
   ami_filter_owners = var.ami_filter_owners
   instance_type = var.consul_instance_type
-  subnet_id = module.network.public_subnet_id
+  subnet_id = module.network.app_subnet_id
   security_group_ids = var.consul_security_group_ids
   iam_instance_profile = var.consul_iam_instance_profile
 }
