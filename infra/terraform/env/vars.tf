@@ -67,6 +67,10 @@ variable "lb_security_group_ids" {
   type = list(string)
 }
 
+variable "lb_iam_instance_profile" {
+  type = string
+}
+
 
 #db
 
@@ -80,6 +84,10 @@ variable "db_instance_type" {
 
 variable "db_security_group_ids" {
   type = list(string)
+}
+
+variable "db_iam_instance_profile" {
+  type = string
 }
 
 
@@ -97,6 +105,11 @@ variable "app_security_group_ids" {
   type = list(string)
 }
 
+variable "app_iam_instance_profile" {
+  type = string
+}
+
+
 
 #consul
 
@@ -110,4 +123,8 @@ variable "consul_instance_type" {
 
 variable "consul_security_group_ids" {
   type = list(string)
+}
+
+variable "consul_iam_instance_profile" {
+  type = string
 }

@@ -8,5 +8,5 @@ s3_bucket: avatars
 s3_access_key: "{{ vault_s3_access_key }}"
 s3_secret_key: "{{ vault_s3_secret_key }}"
 consul_bootstrap_expect: 3
-consul_retry_join: ["provider=aws region=eu-north-1 tag_key=Name tag_value=district53-dev-consul"]
+consul_retry_join: "{{ groups['consul'] }}"
 consul_from_ip: "10.10.0.0/16"
