@@ -5,3 +5,5 @@ db_password: "{{ vault_db_password }}"
 secret_key: "{{ vault_secret_key }}"
 s3_endpoint: "https://s3.eu-north-1.amazonaws.com/"
 s3_bucket: district53-dev-pictures-bucket
+certbot_domain: district53.pp.ua
+certbot_email: ivasmachylo@gmail.com

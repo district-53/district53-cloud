@@ -1,3 +1,6 @@
 ---
 lb_strategy: least_conn
 app_port: 8000
+certbot_domain: ""
+certbot_email: ""
+certbot_webroot: /var/www/certbot
