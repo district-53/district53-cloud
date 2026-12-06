@@ -30,5 +30,7 @@ variable "iam_instance_profile" {
   type = string
 }
 
-
-
+variable "spot" {
+  type    = bool
+  default = false
+}

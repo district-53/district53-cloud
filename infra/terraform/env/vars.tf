@@ -49,5 +49,6 @@ variable "instances" {
     ami    = string
     type   = string
     subnet = string
+    spot   = bool
   }))
 }
