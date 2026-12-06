@@ -39,7 +39,7 @@ resource "aws_iam_role_policy" "ec2_pictures_bucket" {
       {
         Effect   = "Allow"
         Action   = [
-          "s3:ListBucket",
+          "s3:GetObject",
           "s3:PutObject",
           "s3:DeleteObject"
         ]

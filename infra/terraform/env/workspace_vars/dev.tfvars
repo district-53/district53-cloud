@@ -10,7 +10,6 @@ sg_rules = {
   app_from_lb       = { sg = "app", port = 8000, protocol = "tcp", source_sg = "lb", description = "App port from the lb" }
   db_from_app       = { sg = "db", port = 5432, protocol = "tcp", source_sg = "app", description = "Postgres from the app" }
   lb_gossip_tcp     = { sg = "lb", port = 8301, protocol = "tcp", cidr = "vpc", description = "Consul gossip" }
-  s3_from_app       = { sg = "db", port = 8333, protocol = "tcp", source_sg = "app", description = "SeaweedFS S3 from the app" }
   lb_ssh            = { sg = "lb", port = 22, protocol = "tcp", cidr = "10.0.2.0/24", description = "SSH from Jenkins (Ansible)" }
   app_ssh           = { sg = "app", port = 22, protocol = "tcp", cidr = "10.0.2.0/24", description = "SSH from Jenkins (Ansible)" }
   db_ssh            = { sg = "db", port = 22, protocol = "tcp", cidr = "10.0.2.0/24", description = "SSH from Jenkins (Ansible)" }
