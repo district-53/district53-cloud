@@ -52,15 +52,19 @@ jobs:
   - script: |
       ['packer', 'infra', 'config'].each { name ->
         pipelineJob(name) {
+          parameters {
+            stringParam('BRANCH', '{{ jenkins_pipelines_branch }}', 'Git branch to run')
+          }
           definition {
             cpsScm {
               scm {
                 git {
                   remote { url('{{ jenkins_repo_url }}') }
-                  branch('*/{{ jenkins_pipelines_branch }}')
+                  branch('^${BRANCH}')
                 }
               }
               scriptPath('infra/jenkins/pipelines/' + name + '.Jenkinsfile')
+              lightweight(false)
             }
           }
         }
