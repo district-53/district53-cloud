@@ -19,3 +19,32 @@ resource "aws_iam_instance_profile" "ec2" {
   name = "d53-${var.env}-ec2"
   role = aws_iam_role.ec2.name
 }
+
+resource "aws_iam_role_policy" "ec2_pictures_bucket" {
+  name = "d53-${var.env}-ec2-pictures-bucket"
+  role = aws_iam_role.ec2.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect   = "Allow"
+        Action   = [
+          "s3:ListBucket"
+        ]
+        Resource = [
+          module.pictures_bucket.arn
+        ]
+      },
+      {
+        Effect   = "Allow"
+        Action   = [
+          "s3:ListBucket",
+          "s3:PutObject",
+          "s3:DeleteObject"
+        ]
+        Resource = "${module.pictures_bucket.arn}/*"
+      }
+    ]
+  })
+}

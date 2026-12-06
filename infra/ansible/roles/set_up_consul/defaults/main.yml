@@ -17,9 +17,7 @@ consul_services:
     - name: postgres
       port: 5432
       check: tcp
-    - name: seaweedfs
-      port: 8333
-      check: tcp
+
   apps:
     - name: app
       port: 8000

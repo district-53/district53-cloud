@@ -4,8 +4,7 @@
     that:
       - db_password is defined and db_password | length > 0
       - secret_key is defined and secret_key | length > 0
-      - s3_access_key is defined and s3_access_key | length > 0
-      - s3_secret_key is defined and s3_secret_key | length > 0
+
     fail_msg: "One of the required secrets is empty"
     quiet: true
   no_log: true
