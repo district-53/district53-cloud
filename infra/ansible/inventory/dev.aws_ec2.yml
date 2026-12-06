@@ -4,6 +4,11 @@ regions:
 filters:
   tag:Project: district53
   tag:Env: dev
+  tag:Role:
+    - lb
+    - app
+    - db
+    - consul
   instance-state-name: running
 hostnames:
   - private-ip-address
