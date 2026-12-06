@@ -8,6 +8,7 @@ pipeline {
 
     parameters {
         choice(name: 'ENV', choices: ['dev', 'stage', 'prod'], description: 'Environment to configure')
+        string(name: 'APP_BRANCH', defaultValue: 'main', description: 'Branch of district53-local (app code)')
     }
 
     environment {
@@ -48,6 +49,14 @@ pipeline {
                         credentialsId: 'ansible-ssh-key',
                         vaultCredentialsId: 'ansible-vault-pass'
                     )
+                }
+            }
+        }
+
+        stage('App code') {
+            steps {
+                dir('app-repo') {
+                    git url: 'https://github.com/district-53/district53-local.git', branch: params.APP_BRANCH
                 }
             }
         }

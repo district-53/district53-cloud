@@ -1,8 +1,4 @@
-variable "project" {
-  type = string
-}
-
-variable "env" {
+variable "name_prefix" {
   type = string
 }
 
@@ -10,13 +6,12 @@ variable "role" {
   type = string
 }
 
-
-variable "ami_filter_name" {
-  type = string
+variable "instance_count" {
+  type = number
 }
 
-variable "ami_filter_owners" {
-  type = list(string)
+variable "ami_name" {
+  type = string
 }
 
 variable "instance_type" {
@@ -35,5 +30,7 @@ variable "iam_instance_profile" {
   type = string
 }
 
-
-
+variable "spot" {
+  type    = bool
+  default = false
+}

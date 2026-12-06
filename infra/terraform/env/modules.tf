@@ -17,64 +17,23 @@ module "security" {
   vpc_cidr    = module.network.vpc_cidr
   roles       = var.sg_roles
   rules       = var.sg_rules
-    
-module "lb" {
-  source = "../modules/instance"
-
-  project              = var.project
-  env                  = var.env
-  role                 = "lb"
-  ami_filter_name      = var.lb_ami_filter_name
-  ami_filter_owners    = var.ami_filter_owners
-  instance_type        = var.lb_instance_type
-  subnet_id            = module.network.public_subnet_id
-  security_group_ids   = var.lb_security_group_ids
-  iam_instance_profile = var.lb_iam_instance_profile
 }
 
+module "instance" {
+  source   = "../modules/instance"
+  for_each = var.instances
 
-
-module "db" {
-  source = "../modules/instance"
-
-  project              = var.project
-  env                  = var.env
-  role                 = "db"
-  ami_filter_name      = var.db_ami_filter_name
-  ami_filter_owners    = var.ami_filter_owners
-  instance_type        = var.db_instance_type
-  subnet_id            = module.network.db_subnet_id
-  security_group_ids   = var.db_security_group_ids
-  iam_instance_profile = var.db_iam_instance_profile
-}
-
-
-module "app" {
-  count  = 2
-  source = "../modules/instance"
-
-  project              = var.project
-  env                  = var.env
-  role                 = "app"
-  ami_filter_name      = var.app_ami_filter_name
-  ami_filter_owners    = var.ami_filter_owners
-  instance_type        = var.app_instance_type
-  subnet_id            = module.network.app_subnet_id
-  security_group_ids   = var.app_security_group_ids
-  iam_instance_profile = var.app_iam_instance_profile
-}
-
-
-module "consul" {
-  source = "../modules/instance"
-
-  project              = var.project
-  env                  = var.env
-  role                 = "consul"
-  ami_filter_name      = var.consul_ami_filter_name
-  ami_filter_owners    = var.ami_filter_owners
-  instance_type        = var.consul_instance_type
-  subnet_id            = module.network.app_subnet_id
-  security_group_ids   = var.consul_security_group_ids
-  iam_instance_profile = var.consul_iam_instance_profile
+  name_prefix    = "d53-${var.env}"
+  role           = each.key
+  instance_count = each.value.count
+  ami_name       = each.value.ami
+  instance_type  = each.value.type
+  spot           = each.value.spot
+  subnet_id = {
+    public = module.network.public_subnet_id
+    app    = module.network.app_subnet_id
+    db     = module.network.db_subnet_id
+  }[each.value.subnet]
+  security_group_ids   = [module.security.sg_ids[each.key]]
+  iam_instance_profile = aws_iam_instance_profile.ec2.name
 }
