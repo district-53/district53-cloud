@@ -1,3 +1,0 @@
----
-seaweed_ip: "{{ groups['db'][0] }}"
-s3_port: 8333

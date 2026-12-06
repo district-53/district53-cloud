@@ -37,3 +37,11 @@ module "instance" {
   security_group_ids   = [module.security.sg_ids[each.key]]
   iam_instance_profile = aws_iam_instance_profile.ec2.name
 }
+
+
+module "pictures_bucket" {
+  source        = "../modules/s3_bucket"
+
+  name          = "district53-${var.env}-pictures-bucket"
+  force_destroy = true
+}
