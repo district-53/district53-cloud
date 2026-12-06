@@ -5,3 +5,6 @@ db_password: "{{ vault_db_password }}"
 secret_key: "{{ vault_secret_key }}"
 s3_endpoint: "https://s3.eu-north-1.amazonaws.com/"
 s3_bucket: district53-dev-pictures-bucket
+consul_bootstrap_expect: 1
+consul_retry_join: "{{ groups['consul'] }}"
+consul_from_ip: "10.10.0.0/16"
