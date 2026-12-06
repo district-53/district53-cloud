@@ -1,3 +1,4 @@
 ---
 app_port: 8000
 db_host: "{{ groups['db'][0] }}"
+app_src: "{{ playbook_dir }}/../../app-repo/app/"
