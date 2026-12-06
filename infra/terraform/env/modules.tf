@@ -28,6 +28,7 @@ module "instance" {
   instance_count = each.value.count
   ami_name       = each.value.ami
   instance_type  = each.value.type
+  spot           = each.value.spot
   subnet_id = {
     public = module.network.public_subnet_id
     app    = module.network.app_subnet_id

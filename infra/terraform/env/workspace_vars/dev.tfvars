@@ -19,6 +19,7 @@ sg_rules = {
   app_gossip_udp    = { sg = "app", port = 8301, protocol = "udp", cidr = "vpc", description = "Consul gossip" }
   db_gossip_tcp     = { sg = "db", port = 8301, protocol = "tcp", cidr = "vpc", description = "Consul gossip" }
   db_gossip_udp     = { sg = "db", port = 8301, protocol = "udp", cidr = "vpc", description = "Consul gossip" }
+  consul_ssh        = { sg = "consul", port = 22, protocol = "tcp", cidr = "10.0.2.0/24", description = "SSH from Jenkins (Ansible)" }
   consul_gossip_tcp = { sg = "consul", port = 8301, protocol = "tcp", cidr = "vpc", description = "Consul gossip" }
   consul_gossip_udp = { sg = "consul", port = 8301, protocol = "udp", cidr = "vpc", description = "Consul gossip" }
   consul_rpc        = { sg = "consul", port = 8300, protocol = "tcp", cidr = "vpc", description = "Consul RPC" }
@@ -26,8 +27,8 @@ sg_rules = {
 }
 
 instances = {
-  lb     = { count = 1, ami = "d53-lb-*", type = "t3.micro", subnet = "public" }
-  app    = { count = 2, ami = "d53-app-*", type = "t3.micro", subnet = "app" }
-  db     = { count = 1, ami = "d53-db-*", type = "t3.small", subnet = "db" }
-  consul = { count = 3, ami = "d53-base-*", type = "t3.micro", subnet = "app" }
+  lb     = { count = 1, ami = "d53-lb-*", type = "t3.micro", subnet = "public", spot = true }
+  app    = { count = 2, ami = "d53-app-*", type = "t3.micro", subnet = "app", spot = true }
+  db     = { count = 1, ami = "d53-db-*", type = "t3.small", subnet = "db", spot = false }
+  consul = { count = 1, ami = "d53-base-*", type = "t3.micro", subnet = "app", spot = true }
 }
