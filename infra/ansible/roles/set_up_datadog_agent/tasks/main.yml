@@ -51,4 +51,8 @@
 
 - name: Verify agent is running
   command: datadog-agent status
+  register: dd_status
+  retries: 12
+  delay: 5
+  until: dd_status.rc == 0
   changed_when: false
