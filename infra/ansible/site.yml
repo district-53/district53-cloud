@@ -25,3 +25,9 @@
   become: true
   roles:
     - set_up_lb
+
+- name: Set up Datadog agent
+  hosts: all
+  become: true
+  roles:
+    - set_up_datadog_agent

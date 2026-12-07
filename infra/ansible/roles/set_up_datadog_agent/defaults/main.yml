@@ -1,0 +1,8 @@
+datadog_site: datadoghq.eu
+datadog_env: dev
+datadog_tags: []
+datadog_logs_enabled: true
+datadog_process_enabled: true
+datadog_apm_enabled: false
+datadog_extra_groups: []
+datadog_checks: {}

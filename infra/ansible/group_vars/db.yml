@@ -1,0 +1,14 @@
+datadog_extra_groups: [adm]
+datadog_checks:
+  postgres:
+    init_config: {}
+    instances:
+      - host: localhost
+        port: 5432
+        username: datadog
+        password: "{{ datadog_secrets.pg_password }}"
+    logs:
+      - type: file
+        path: /var/log/postgresql/*.log
+        service: postgres
+        source: postgresql

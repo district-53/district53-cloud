@@ -5,3 +5,9 @@ db_password: "{{ vault_db_password }}"
 secret_key: "{{ vault_secret_key }}"
 s3_endpoint: "https://s3.eu-north-1.amazonaws.com/"
 s3_bucket: district53-dev-pictures-bucket
+
+aws_region: eu-north-1
+datadog_tags:
+  - project:district53
+datadog_secrets: "{{ lookup('amazon.aws.secretsmanager_secret', 'd53/datadog', region=aws_region) | from_json }}"
+datadog_api_key: "{{ datadog_secrets.api_key }}"
