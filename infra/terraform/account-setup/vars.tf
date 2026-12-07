@@ -18,3 +18,8 @@ variable "budget_emails" {
   type    = list(string)
   default = ["lpd300637@gmail.com"]
 }
+
+variable "envs" {
+  type    = list(string)
+  default = ["dev"]
+}

@@ -23,8 +23,8 @@ pipeline {
                         installation: 'ansible',
                         playbook: 'site.yml',
                         inventory: "inventory/${params.ENV}.aws_ec2.yml",
-                        vaultCredentialsId: 'ansible-vault-pass',
-                        extras: '--syntax-check'
+                        credentialsId: 'ansible-ssh-key',
+                        extraVars: [d53_env: params.ENV]
                     )
                 }
             }
@@ -47,7 +47,7 @@ pipeline {
                         module: 'ping',
                         inventory: "inventory/${params.ENV}.aws_ec2.yml",
                         credentialsId: 'ansible-ssh-key',
-                        vaultCredentialsId: 'ansible-vault-pass'
+                        extraVars: [d53_env: params.ENV]
                     )
                 }
             }
@@ -69,7 +69,7 @@ pipeline {
                         playbook: 'site.yml',
                         inventory: "inventory/${params.ENV}.aws_ec2.yml",
                         credentialsId: 'ansible-ssh-key',
-                        vaultCredentialsId: 'ansible-vault-pass'
+                        extraVars: [d53_env: params.ENV]
                     )
                 }
             }
