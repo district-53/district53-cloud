@@ -27,3 +27,36 @@ variable "app_subnet_cidr" {
 variable "db_subnet_cidr" {
   type = string
 }
+
+variable "sg_roles" {
+  type = list(string)
+}
+
+variable "sg_rules" {
+  type = map(object({
+    sg          = string
+    port        = number
+    protocol    = string
+    description = string
+    cidr        = optional(string)
+    source_sg   = optional(string)
+  }))
+}
+
+variable "instances" {
+  type = map(object({
+    count  = number
+    ami    = string
+    type   = string
+    subnet = string
+    spot   = bool
+  }))
+}
+
+variable "domain" {
+  type = string
+}
+
+variable "cloudflare_zone_id" {
+  type = string
+}

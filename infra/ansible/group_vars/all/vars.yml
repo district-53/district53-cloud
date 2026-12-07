@@ -1,9 +1,22 @@
 ---
 db_name: hall
 db_user: hall_app
-db_password: "{{ vault_db_password }}"
-secret_key: "{{ vault_secret_key }}"
-s3_endpoint: http://192.168.56.11:8333
-s3_bucket: avatars
-s3_access_key: "{{ vault_s3_access_key }}"
-s3_secret_key: "{{ vault_s3_secret_key }}"
+d53_env: dev
+db_password: "{{ d53_secrets.db_password }}"
+secret_key: "{{ d53_secrets.secret_key }}"
+consul_gossip_key: "{{ d53_secrets.consul_gossip_key }}"
+consul_management_token: "{{ d53_secrets.consul_management_token }}"
+consul_agent_token: "{{ d53_secrets.consul_agent_token }}"
+consul_ca_cert: "{{ d53_secrets.consul_ca_cert }}"
+consul_server_cert: "{{ d53_secrets.consul_server_cert }}"
+consul_server_key: "{{ d53_secrets.consul_server_key }}"
+s3_endpoint: "https://s3.eu-north-1.amazonaws.com/"
+s3_bucket: district53-dev-pictures-bucket
+aws_region: eu-north-1
+datadog_tags:
+  - project:district53
+datadog_env: "{{ d53_env }}"
+datadog_api_key: "{{ d53_secrets.datadog_api_key }}"
+datadog_pg_password: "{{ d53_secrets.datadog_pg_password }}"
+certbot_domain: district53.pp.ua
+certbot_email: ivasmachylo@gmail.com

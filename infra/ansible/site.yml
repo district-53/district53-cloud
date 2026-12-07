@@ -1,4 +1,13 @@
 ---
+- name: Load secrets from AWS Secrets Manager
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Read d53/{{ d53_env }}/app
+      ansible.builtin.set_fact:
+        d53_secrets: "{{ lookup('amazon.aws.secretsmanager_secret', 'd53/' ~ d53_env ~ '/app', region='eu-north-1') | from_json }}"
+      no_log: true
+
 - name: Common setup and Consul agent on every VM
   hosts: all
   become: true
@@ -11,7 +20,6 @@
   become: true
   roles:
     - set_up_db
-    - set_up_seaweedfs
 
 
 - name: Set up apps
@@ -26,3 +34,9 @@
   become: true
   roles:
     - set_up_lb
+
+- name: Set up Datadog agent
+  hosts: all
+  become: true
+  roles:
+    - set_up_datadog_agent
