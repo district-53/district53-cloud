@@ -66,14 +66,18 @@ def ask_ai(tickets):
     short = [{k: t[k] for k in ("key", "summary", "description", "ac")} for t in tickets]
     body = {
         "model": MODEL,
-        "max_tokens": 4000,
+        "max_tokens": 16000,
         "messages": [{"role": "user", "content": AI_PROMPT.format(tickets=json.dumps(short, ensure_ascii=False))}],
     }
     try:
         headers = {"x-api-key": os.environ["ANTHROPIC_API_KEY"], "anthropic-version": "2023-06-01"}
-        blocks = call("https://api.anthropic.com/v1/messages", headers, body)["content"]
-        answer = "".join(b.get("text", "") for b in blocks if b.get("type") == "text")
-        rows = json.loads(re.search(r"\[.*\]", answer, re.DOTALL).group(0))
+        response = call("https://api.anthropic.com/v1/messages", headers, body)
+        answer = "".join(b.get("text", "") for b in response["content"] if b.get("type") == "text")
+        match = re.search(r"\[.*\]", answer, re.DOTALL)
+        if not match:
+            print(f"AI answer has no JSON (stop_reason={response.get('stop_reason')}): {answer[:300]!r}")
+            return {}
+        rows = json.loads(match.group(0))
         return {row["key"]: (int(row["quality"]), row.get("fix", "")) for row in rows}
     except Exception as err:  # noqa: BLE001  the report without AI is still useful
         print(f"AI review failed: {err}")
