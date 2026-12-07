@@ -18,3 +18,5 @@ datadog_tags:
 datadog_env: "{{ d53_env }}"
 datadog_api_key: "{{ d53_secrets.datadog_api_key }}"
 datadog_pg_password: "{{ d53_secrets.datadog_pg_password }}"
+certbot_domain: district53.pp.ua
+certbot_email: ivasmachylo@gmail.com
