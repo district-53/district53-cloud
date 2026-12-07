@@ -1,6 +1,10 @@
 pipeline {
     agent any
 
+    environment {
+        CLOUDFLARE_API_TOKEN = credentials('cloudflare-api-token')
+    }
+
     options {
         disableConcurrentBuilds()
         timeout(time: 20, unit: 'MINUTES')

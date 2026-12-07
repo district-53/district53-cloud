@@ -52,3 +52,11 @@ variable "instances" {
     spot   = bool
   }))
 }
+
+variable "domain" {
+  type = string
+}
+
+variable "cloudflare_zone_id" {
+  type = string
+}

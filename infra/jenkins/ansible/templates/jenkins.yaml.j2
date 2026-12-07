@@ -41,6 +41,11 @@ credentials:
               privateKeySource:
                 directEntry:
                   privateKey: "${readFile:/var/lib/jenkins/casc_secrets/ansible_key}"
+          - string:
+              scope: GLOBAL
+              id: "cloudflare-api-token"
+              description: "Cloudflare API token"
+              secret: "${trim:${readFile:/var/lib/jenkins/casc_secrets/cloudflare_api_token}}"
 
 jobs:
   - script: |

@@ -16,6 +16,7 @@
         that:
           - jenkins_admin_password | length > 0
           - ansible_ssh_key | length > 0
+          - cloudflare_api_token | length > 0
         fail_msg: "Fill the d53/jenkins secret in Secrets Manager first"
       no_log: true
 
@@ -148,6 +149,7 @@
         mode: "0600"
       loop:
         - { name: ansible_key, value: "{{ ansible_ssh_key }}" }
+        - { name: cloudflare_api_token, value: "{{ cloudflare_api_token }}" }
       no_log: true
       notify: Restart Jenkins
 
