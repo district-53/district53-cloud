@@ -6,7 +6,7 @@ datadog_checks:
       - host: localhost
         port: 5432
         username: datadog
-        password: "{{ datadog_secrets.pg_password }}"
+        password: "{{ datadog_pg_password  }}"
     logs:
       - type: file
         path: /var/log/postgresql/*.log

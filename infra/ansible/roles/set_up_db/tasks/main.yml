@@ -54,7 +54,7 @@
 - name: Create Datadog monitoring user
   community.postgresql.postgresql_user:
     name: datadog
-    password: "{{ datadog_secrets.pg_password }}"
+    password: "{{ datadog_pg_password  }}"
     role_attr_flags: NOSUPERUSER,NOCREATEDB,NOCREATEROLE
   become_user: postgres
   no_log: true
