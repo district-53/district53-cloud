@@ -46,8 +46,7 @@ pipeline {
                         hosts: 'all',
                         module: 'ping',
                         inventory: "inventory/${params.ENV}.aws_ec2.yml",
-                        credentialsId: 'ansible-ssh-key',
-                        extraVars: [d53_env: params.ENV]
+                        credentialsId: 'ansible-ssh-key'
                     )
                 }
             }
