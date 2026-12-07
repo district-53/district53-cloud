@@ -23,8 +23,7 @@ pipeline {
                         installation: 'ansible',
                         playbook: 'site.yml',
                         inventory: "inventory/${params.ENV}.aws_ec2.yml",
-                        credentialsId: 'ansible-ssh-key',
-                        extraVars: [d53_env: params.ENV]
+                        extraVars: [d53_env: params.ENV],
                         extras: '--syntax-check'
                     )
                 }
