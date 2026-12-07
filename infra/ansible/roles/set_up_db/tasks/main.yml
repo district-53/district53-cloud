@@ -51,6 +51,20 @@
     owner: "{{ db_user }}"
   become_user: postgres
 
+- name: Create Datadog monitoring user
+  community.postgresql.postgresql_user:
+    name: datadog
+    password: "{{ datadog_pg_password  }}"
+    role_attr_flags: NOSUPERUSER,NOCREATEDB,NOCREATEROLE
+  become_user: postgres
+  no_log: true
+
+- name: Add pg_monitor to datadog
+  community.postgresql.postgresql_membership:
+    groups: pg_monitor
+    target_roles: datadog
+  become_user: postgres
+
 - name: Close the database for everyone else
   community.postgresql.postgresql_privs:
     login_db: "{{ db_name }}"

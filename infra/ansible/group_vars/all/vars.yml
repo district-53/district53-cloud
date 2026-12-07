@@ -12,5 +12,11 @@ consul_server_cert: "{{ d53_secrets.consul_server_cert }}"
 consul_server_key: "{{ d53_secrets.consul_server_key }}"
 s3_endpoint: "https://s3.eu-north-1.amazonaws.com/"
 s3_bucket: district53-dev-pictures-bucket
+aws_region: eu-north-1
+datadog_tags:
+  - project:district53
+datadog_env: "{{ d53_env }}"
+datadog_api_key: "{{ d53_secrets.datadog_api_key }}"
+datadog_pg_password: "{{ d53_secrets.datadog_pg_password }}"
 certbot_domain: district53.pp.ua
 certbot_email: ivasmachylo@gmail.com
