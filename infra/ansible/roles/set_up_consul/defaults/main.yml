@@ -1,8 +1,8 @@
 ---
 consul_data_dir: /opt/consul
-consul_retry_join: ["192.168.56.12"]
-consul_bootstrap_expect: 1
-consul_from_ip: "192.168.56.0/24"
+consul_retry_join: "{{ groups['consul'] }}"
+consul_bootstrap_expect: "{{ groups['consul'] | length }}"
+consul_from_ip: "10.10.0.0/16"
 consul_datacenter: dev
 consul_gossip_port: 8301
 consul_server_ports:
@@ -16,9 +16,6 @@ consul_services:
   db:
     - name: postgres
       port: 5432
-      check: tcp
-    - name: seaweedfs
-      port: 8333
       check: tcp
   apps:
     - name: app
