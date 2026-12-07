@@ -71,7 +71,8 @@ def ask_ai(tickets):
     }
     try:
         headers = {"x-api-key": os.environ["ANTHROPIC_API_KEY"], "anthropic-version": "2023-06-01"}
-        answer = call("https://api.anthropic.com/v1/messages", headers, body)["content"][0]["text"]
+        blocks = call("https://api.anthropic.com/v1/messages", headers, body)["content"]
+        answer = "".join(b.get("text", "") for b in blocks if b.get("type") == "text")
         rows = json.loads(re.search(r"\[.*\]", answer, re.DOTALL).group(0))
         return {row["key"]: (int(row["quality"]), row.get("fix", "")) for row in rows}
     except Exception as err:  # noqa: BLE001  the report without AI is still useful
