@@ -2,7 +2,7 @@ name: Jira score
 
 on:
   schedule:
-    - cron: '01 17 * * 0-6'
+    - cron: '17 00 * * *'
       timezone: 'Europe/Kyiv'
   workflow_dispatch:
     inputs:
