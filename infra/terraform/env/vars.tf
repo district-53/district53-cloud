@@ -7,6 +7,12 @@ variable "region" {
   default = "eu-north-1"
 }
 
+variable "mgmt_region" {
+  type        = string
+  description = "Region of Jenkins and the mgmt VPC"
+  default     = "eu-central-1"
+}
+
 variable "az" {
   type    = string
   default = "eu-north-1a"
