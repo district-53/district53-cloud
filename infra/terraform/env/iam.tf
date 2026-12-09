@@ -28,8 +28,8 @@ resource "aws_iam_role_policy" "ec2_pictures_bucket" {
     Version = "2012-10-17"
     Statement = [
       {
-        Effect   = "Allow"
-        Action   = [
+        Effect = "Allow"
+        Action = [
           "s3:ListBucket"
         ]
         Resource = [
@@ -37,8 +37,8 @@ resource "aws_iam_role_policy" "ec2_pictures_bucket" {
         ]
       },
       {
-        Effect   = "Allow"
-        Action   = [
+        Effect = "Allow"
+        Action = [
           "s3:GetObject",
           "s3:PutObject",
           "s3:DeleteObject"

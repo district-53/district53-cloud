@@ -40,7 +40,7 @@ module "instance" {
 
 
 module "pictures_bucket" {
-  source        = "../modules/s3_bucket"
+  source = "../modules/s3_bucket"
 
   name          = "district53-${var.env}-pictures-bucket"
   force_destroy = true
