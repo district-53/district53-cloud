@@ -1,4 +1,33 @@
 ---
+- name: Check domain settings
+  assert:
+    that:
+      - certbot_domain | length > 0
+      - certbot_email | length > 0
+      - certbot_webroot | length > 0
+    fail_msg: "Set certbot_domain, certbot_email, and certbot_webroot in group_vars"
+
+
+- name: Install certbot
+  apt:
+    name: certbot
+    state: present
+    update_cache: true
+
+
+- name: Certbot webroot folder
+  file:
+    path: "{{ certbot_webroot }}"
+    state: directory
+    mode: "0755"
+
+
+- name: Check certificate
+  stat:
+    path: "/etc/letsencrypt/live/{{ certbot_domain }}/fullchain.pem"
+  register: lb_cert
+
+
 - name: Generate nginx lb config
   template:
     src: lb_template.j2
@@ -20,8 +49,57 @@
     state: started
     enabled: true
 
-- name: Firewall - http from everyone
+
+- name: Firewall - http and https from everyone
   community.general.ufw:
     rule: allow
-    port: "80"
+    port: "{{ item }}"
     proto: tcp
+  loop:
+    - "80"
+    - "443"
+
+
+- name: Apply nginx config now
+  meta: flush_handlers
+
+
+- name: Get certificate
+  command: >-
+    certbot certonly --webroot
+    -w {{ certbot_webroot }}
+    -d {{ certbot_domain }}
+    --email {{ certbot_email }}
+    --agree-tos --non-interactive
+  args:
+    creates: "/etc/letsencrypt/live/{{ certbot_domain }}/fullchain.pem"
+
+
+- name: Check certificate again
+  stat:
+    path: "/etc/letsencrypt/live/{{ certbot_domain }}/fullchain.pem"
+  register: lb_cert
+
+
+- name: Nginx config with HTTPS
+  template:
+    src: lb_template.j2
+    dest: /etc/nginx/conf.d/lb.conf
+    mode: "0644"
+  notify: Restart nginx
+
+
+- name: Reload nginx after certificate renewal
+  copy:
+    dest: /etc/letsencrypt/renewal-hooks/deploy/reload-nginx.sh
+    content: |
+      #!/bin/sh
+      systemctl reload nginx
+    mode: "0755"
+
+
+- name: Certbot renewal timer
+  systemd:
+    name: certbot.timer
+    state: started
+    enabled: true

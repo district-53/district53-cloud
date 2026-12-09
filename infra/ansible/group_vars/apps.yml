@@ -1,0 +1,10 @@
+datadog_apm_enabled: true
+datadog_extra_groups: [systemd-journal]
+datadog_checks:
+  district53:
+    logs:
+      - type: journald
+        include_units:
+          - hall.service
+        service: district53
+        source: python

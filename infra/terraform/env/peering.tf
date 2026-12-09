@@ -1,4 +1,6 @@
 data "aws_vpc" "mgmt" {
+  provider = aws.mgmt
+
   filter {
     name   = "tag:Name"
     values = ["d53-mgmt-vpc"]
@@ -6,6 +8,8 @@ data "aws_vpc" "mgmt" {
 }
 
 data "aws_route_table" "mgmt_app" {
+  provider = aws.mgmt
+
   filter {
     name   = "tag:Name"
     values = ["d53-mgmt-app-rt"]
@@ -15,7 +19,16 @@ data "aws_route_table" "mgmt_app" {
 resource "aws_vpc_peering_connection" "mgmt" {
   vpc_id      = module.network.vpc_id
   peer_vpc_id = data.aws_vpc.mgmt.id
-  auto_accept = true
+  peer_region = var.mgmt_region
+
+  tags = { Name = "d53-${var.env}-mgmt" }
+}
+
+resource "aws_vpc_peering_connection_accepter" "mgmt" {
+  provider = aws.mgmt
+
+  vpc_peering_connection_id = aws_vpc_peering_connection.mgmt.id
+  auto_accept               = true
 
   tags = { Name = "d53-${var.env}-mgmt" }
 }
@@ -29,11 +42,13 @@ resource "aws_route" "to_mgmt" {
 
   route_table_id            = each.value
   destination_cidr_block    = data.aws_vpc.mgmt.cidr_block
-  vpc_peering_connection_id = aws_vpc_peering_connection.mgmt.id
+  vpc_peering_connection_id = aws_vpc_peering_connection_accepter.mgmt.vpc_peering_connection_id
 }
 
 resource "aws_route" "mgmt_to_env" {
+  provider = aws.mgmt
+
   route_table_id            = data.aws_route_table.mgmt_app.id
   destination_cidr_block    = module.network.vpc_cidr
-  vpc_peering_connection_id = aws_vpc_peering_connection.mgmt.id
+  vpc_peering_connection_id = aws_vpc_peering_connection_accepter.mgmt.vpc_peering_connection_id
 }

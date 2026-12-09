@@ -3,11 +3,14 @@ pipeline {
 
     options {
         disableConcurrentBuilds()
-        timeout(time: 1, unit: 'MINUTES')
+        timeout(time: 30, unit: 'MINUTES')
+        timestamps()
+        ansiColor('xterm')
     }
 
     parameters {
         choice(name: 'ENV', choices: ['dev', 'stage', 'prod'], description: 'Environment to configure')
+        string(name: 'APP_BRANCH', defaultValue: 'main', description: 'Branch of district53-local (app code)')
     }
 
     environment {
@@ -15,6 +18,14 @@ pipeline {
     }
 
     stages {
+        stage('Info') {
+            steps {
+                script {
+                    currentBuild.displayName = "#${env.BUILD_NUMBER} · ${params.ENV} · app ${params.APP_BRANCH} · ${params.BRANCH}"
+                }
+            }
+        }
+
         stage('Syntax') {
             steps {
                 dir('infra/ansible') {
@@ -22,7 +33,7 @@ pipeline {
                         installation: 'ansible',
                         playbook: 'site.yml',
                         inventory: "inventory/${params.ENV}.aws_ec2.yml",
-                        vaultCredentialsId: 'ansible-vault-pass',
+                        extraVars: [d53_env: params.ENV],
                         extras: '--syntax-check'
                     )
                 }
@@ -46,8 +57,16 @@ pipeline {
                         module: 'ping',
                         inventory: "inventory/${params.ENV}.aws_ec2.yml",
                         credentialsId: 'ansible-ssh-key',
-                        vaultCredentialsId: 'ansible-vault-pass'
+                        colorized: true
                     )
+                }
+            }
+        }
+
+        stage('App code') {
+            steps {
+                dir('app-repo') {
+                    git url: 'https://github.com/district-53/district53-local.git', branch: params.APP_BRANCH
                 }
             }
         }
@@ -60,7 +79,8 @@ pipeline {
                         playbook: 'site.yml',
                         inventory: "inventory/${params.ENV}.aws_ec2.yml",
                         credentialsId: 'ansible-ssh-key',
-                        vaultCredentialsId: 'ansible-vault-pass'
+                        colorized: true,
+                        extraVars: [d53_env: params.ENV]
                     )
                 }
             }

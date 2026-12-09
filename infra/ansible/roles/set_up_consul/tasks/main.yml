@@ -113,13 +113,21 @@
   when: "'consul' in group_names"
 
 - name: Agent ACL policy and token
-  when: "'consul' in group_names"
+  when: inventory_hostname == groups['consul'][0]
   no_log: true
   environment:
     CONSUL_HTTP_ADDR: "https://127.0.0.1:8501"
     CONSUL_CACERT: "/etc/consul.d/tls/consul-agent-ca.pem"
     CONSUL_HTTP_TOKEN: "{{ consul_management_token }}"
   block:
+    - name: Wait for consul leader
+      command: consul operator raft list-peers
+      register: raft
+      until: "'leader' in raft.stdout"
+      retries: 30
+      delay: 5
+      changed_when: false
+
     - name: Check agent policy
       command: consul acl policy read -name agent
       register: agent_policy
