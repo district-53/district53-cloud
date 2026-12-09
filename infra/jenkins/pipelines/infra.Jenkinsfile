@@ -8,14 +8,25 @@ pipeline {
     options {
         disableConcurrentBuilds()
         timeout(time: 20, unit: 'MINUTES')
+        timestamps()
+        ansiColor('xterm')
     }
 
     parameters {
         choice(name: 'ENV', choices: ['dev', 'stage', 'prod'], description: 'Environment')
-        choice(name: 'ACTION', choices: ['plan', 'apply', 'stop', 'start'], description: 'What to do')
+        choice(name: 'ACTION', choices: ['plan', 'apply', 'stop', 'start'],
+               description: 'plan = show changes, apply = plan + approve + apply, stop / start = servers of the environment')
     }
 
     stages {
+        stage('Info') {
+            steps {
+                script {
+                    currentBuild.displayName = "#${env.BUILD_NUMBER} · ${params.ENV} · ${params.ACTION} · ${params.BRANCH}"
+                }
+            }
+        }
+
         stage('Init') {
             when { expression { params.ACTION in ['plan', 'apply'] } }
             steps {
@@ -31,6 +42,12 @@ pipeline {
             steps {
                 dir('infra/terraform/env') {
                     sh("terraform plan -input=false -var-file=workspace_vars/${params.ENV}.tfvars -out=${params.ENV}.tfplan")
+                    script {
+                        currentBuild.description = sh(
+                            script: "terraform show -no-color ${params.ENV}.tfplan | grep -E '^(Plan:|No changes)' || true",
+                            returnStdout: true
+                        ).trim()
+                    }
                 }
             }
         }
@@ -39,7 +56,7 @@ pipeline {
             when { expression { params.ACTION == 'apply' } }
             steps {
                 timeout(time: 30, unit: 'MINUTES') {
-                    input(message: "Apply this plan to ${params.ENV}?", ok: 'Apply')
+                    input(message: "Apply to ${params.ENV}? ${currentBuild.description}", ok: 'Apply')
                 }
             }
         }

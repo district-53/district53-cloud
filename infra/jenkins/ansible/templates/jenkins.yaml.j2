@@ -4,7 +4,18 @@ tool:
       - name: "ansible"
         home: "/usr/bin"
 jenkins:
-  systemMessage: "Jenkins is configured by Ansible"
+  markupFormatter:
+    rawHtml:
+      disableSyntaxHighlighting: false
+  systemMessage: >-
+    <h2>District 53 · Hall of Tourneys</h2>
+    <p>
+    <a href="https://district53.pp.ua">App</a> ·
+    <a href="https://github.com/district-53/district53-cloud">Infra repo</a> ·
+    <a href="https://github.com/district-53/district53-local">App repo</a>
+    </p>
+    <p><b>packer</b> builds images → <b>infra</b> creates servers → <b>config</b> configures them and deploys the app.</p>
+    <p><i>Configured by Ansible and JCasC. Changes made in the UI are lost when Jenkins is rebuilt.</i></p>
   numExecutors: 2
   securityRealm:
     local:
@@ -24,6 +35,11 @@ jenkins:
             value: /var/lib/jenkins/.terraform.d/plugin-cache
           - key: TF_IN_AUTOMATION
             value: "1"
+
+appearance:
+  themeManager:
+    disableUserThemes: false
+    theme: "dark"
 
 unclassified:
   location:
@@ -49,10 +65,16 @@ credentials:
 
 jobs:
   - script: |
-      ['packer', 'infra', 'config'].each { name ->
+      def jobs = [
+        packer: 'Builds AMIs with Packer (base, db, app, lb). <b>validate</b> only checks the templates.',
+        infra: 'Terraform for one environment: <b>plan</b>, <b>apply</b> (asks for approval), or <b>stop</b> / <b>start</b> its servers.',
+        config: 'Ansible: configures all servers of one environment and deploys the app.'
+      ]
+      jobs.each { name, text ->
         pipelineJob(name) {
+          description(text)
           parameters {
-            stringParam('BRANCH', '{{ jenkins_pipelines_branch }}', 'Git branch to run')
+            stringParam('BRANCH', '{{ jenkins_pipelines_branch }}', 'Branch of district53-cloud to run from')
           }
           definition {
             cpsScm {

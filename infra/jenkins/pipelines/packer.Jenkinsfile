@@ -18,17 +18,28 @@ pipeline {
     options {
         disableConcurrentBuilds()
         timeout(time: 30, unit: 'MINUTES')
+        timestamps()
+        ansiColor('xterm')
     }
 
     parameters {
-        booleanParam(name: 'base', defaultValue: false, description: 'Rebuild the base image')
-        booleanParam(name: 'db', defaultValue: false, description: 'db image')
-        booleanParam(name: 'app', defaultValue: false, description: 'app image')
-        booleanParam(name: 'lb', defaultValue: false, description: 'lb image')
+        booleanParam(name: 'base', defaultValue: false, description: 'Rebuild the base image (built anyway if none exists)')
+        booleanParam(name: 'db', defaultValue: false, description: 'Build the db image')
+        booleanParam(name: 'app', defaultValue: false, description: 'Build the app image')
+        booleanParam(name: 'lb', defaultValue: false, description: 'Build the lb image')
         choice(name: 'ACTION', choices: ['validate', 'build'], description: 'validate = check templates, build = build AMIs')
     }
 
     stages {
+        stage('Info') {
+            steps {
+                script {
+                    def picked = ['base', 'db', 'app', 'lb'].findAll { params[it] }.join(', ') ?: 'no images'
+                    currentBuild.displayName = "#${env.BUILD_NUMBER} · ${params.ACTION} · ${picked} · ${params.BRANCH}"
+                }
+            }
+        }
+
         stage('Init') {
             steps {
                 dir('infra/packer') {
@@ -64,6 +75,7 @@ pipeline {
                         for (img in builtImages) {
                             sh "packer build -only='${img}.*' -var git_commit=${env.GIT_COMMIT} ."
                         }
+                        currentBuild.description = "Built: ${builtImages.join(', ')}"
                     }
                 }
             }

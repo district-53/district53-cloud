@@ -4,6 +4,8 @@ pipeline {
     options {
         disableConcurrentBuilds()
         timeout(time: 30, unit: 'MINUTES')
+        timestamps()
+        ansiColor('xterm')
     }
 
     parameters {
@@ -16,6 +18,14 @@ pipeline {
     }
 
     stages {
+        stage('Info') {
+            steps {
+                script {
+                    currentBuild.displayName = "#${env.BUILD_NUMBER} · ${params.ENV} · app ${params.APP_BRANCH} · ${params.BRANCH}"
+                }
+            }
+        }
+
         stage('Syntax') {
             steps {
                 dir('infra/ansible') {
@@ -46,7 +56,8 @@ pipeline {
                         hosts: 'all',
                         module: 'ping',
                         inventory: "inventory/${params.ENV}.aws_ec2.yml",
-                        credentialsId: 'ansible-ssh-key'
+                        credentialsId: 'ansible-ssh-key',
+                        colorized: true
                     )
                 }
             }
@@ -68,6 +79,7 @@ pipeline {
                         playbook: 'site.yml',
                         inventory: "inventory/${params.ENV}.aws_ec2.yml",
                         credentialsId: 'ansible-ssh-key',
+                        colorized: true,
                         extraVars: [d53_env: params.ENV]
                     )
                 }

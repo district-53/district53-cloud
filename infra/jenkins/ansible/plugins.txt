@@ -9,3 +9,9 @@ ssh-agent
 ws-cleanup
 job-dsl
 ansible
+ansicolor
+timestamper
+pipeline-graph-view
+theme-manager
+dark-theme
+antisamy-markup-formatter
