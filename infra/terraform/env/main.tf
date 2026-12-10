@@ -1,49 +1,41 @@
-terraform {
-  required_version = ">= 1.15.0"
-  required_providers {
-    aws = {
-      source  = "hashicorp/aws"
-      version = ">= 6.70.0"
-    }
-    cloudflare = {
-      source  = "cloudflare/cloudflare"
-      version = "~> 5.0"
-    }
-  }
+locals {
+  name_prefix = "d53-${var.env}"
+  roles       = keys(var.instances)
 
-  backend "s3" {
-    bucket               = "d53-tfstate-997969683865"
-    key                  = "terraform.tfstate"
-    workspace_key_prefix = "env"
-    region               = "eu-north-1"
-    encrypt              = true
-    use_lockfile         = true
-  }
+  # Rules every role gets: SSH from Jenkins (Ansible) and Consul gossip inside the VPC
+  common_sg_rules = merge([
+    for role in local.roles : {
+      "${role}_ssh"        = { sg = role, port = 22, protocol = "tcp", cidr = var.jenkins_cidr, description = "SSH from Jenkins (Ansible)" }
+      "${role}_gossip_tcp" = { sg = role, port = 8301, protocol = "tcp", cidr = "vpc", description = "Consul gossip" }
+      "${role}_gossip_udp" = { sg = role, port = 8301, protocol = "udp", cidr = "vpc", description = "Consul gossip" }
+    }
+  ]...)
 }
 
-provider "aws" {
-  region = var.region
-  default_tags {
-    tags = {
-      Project   = "district53"
-      Env       = var.env
-      ManagedBy = "terraform"
-      Repo      = "district53-cloud"
-    }
-  }
+module "network" {
+  source = "../modules/network"
+
+  name_prefix        = local.name_prefix
+  vpc_cidr           = var.vpc_cidr
+  az                 = var.az
+  public_subnet_cidr = var.public_subnet_cidr
+  app_subnet_cidr    = var.app_subnet_cidr
+  db_subnet_cidr     = var.db_subnet_cidr
 }
 
-provider "aws" {
-  alias  = "mgmt"
-  region = var.mgmt_region
-  default_tags {
-    tags = {
-      Project   = "district53"
-      Env       = var.env
-      ManagedBy = "terraform"
-      Repo      = "district53-cloud"
-    }
-  }
+module "security" {
+  source = "../modules/security"
+
+  name_prefix = local.name_prefix
+  vpc_id      = module.network.vpc_id
+  vpc_cidr    = module.network.vpc_cidr
+  roles       = local.roles
+  rules       = merge(local.common_sg_rules, var.sg_rules)
 }
 
-provider "cloudflare" {}
+module "pictures_bucket" {
+  source = "../modules/s3_bucket"
+
+  name          = "district53-${var.env}-pictures-bucket"
+  force_destroy = true
+}

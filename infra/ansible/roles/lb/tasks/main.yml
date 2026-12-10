@@ -1,0 +1,92 @@
+---
+- name: Check domain settings
+  ansible.builtin.assert:
+    that:
+      - certbot_domain | length > 0
+      - certbot_email | length > 0
+      - certbot_webroot | length > 0
+    fail_msg: "Set domain and certbot_email in inventories/<env>/group_vars/all.yml"
+
+- name: Install certbot
+  ansible.builtin.apt:
+    name: certbot
+    state: present
+    update_cache: true
+
+- name: Certbot webroot folder
+  ansible.builtin.file:
+    path: "{{ certbot_webroot }}"
+    state: directory
+    mode: "0755"
+
+- name: Check certificate
+  ansible.builtin.stat:
+    path: "/etc/letsencrypt/live/{{ certbot_domain }}/fullchain.pem"
+  register: lb_cert
+
+- name: Generate nginx lb config
+  ansible.builtin.template:
+    src: lb_template.j2
+    dest: /etc/nginx/conf.d/lb.conf
+    mode: "0644"
+  notify: Restart nginx
+
+- name: Remove default nginx site
+  ansible.builtin.file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: Restart nginx
+
+- name: Enable and start nginx
+  ansible.builtin.service:
+    name: nginx
+    state: started
+    enabled: true
+
+- name: Firewall - http and https from everyone
+  community.general.ufw:
+    rule: allow
+    port: "{{ item }}"
+    proto: tcp
+  loop:
+    - "80"
+    - "443"
+
+- name: Apply nginx config now
+  ansible.builtin.meta: flush_handlers
+
+- name: Get certificate
+  ansible.builtin.command: >-
+    certbot certonly --webroot
+    -w {{ certbot_webroot }}
+    -d {{ certbot_domain }}
+    --email {{ certbot_email }}
+    --agree-tos --non-interactive
+  args:
+    creates: "/etc/letsencrypt/live/{{ certbot_domain }}/fullchain.pem"
+
+- name: Check certificate again
+  ansible.builtin.stat:
+    path: "/etc/letsencrypt/live/{{ certbot_domain }}/fullchain.pem"
+  register: lb_cert
+
+- name: Nginx config with HTTPS
+  ansible.builtin.template:
+    src: lb_template.j2
+    dest: /etc/nginx/conf.d/lb.conf
+    mode: "0644"
+  notify: Restart nginx
+
+- name: Reload nginx after certificate renewal
+  ansible.builtin.copy:
+    dest: /etc/letsencrypt/renewal-hooks/deploy/reload-nginx.sh
+    content: |
+      #!/bin/sh
+      systemctl reload nginx
+    mode: "0755"
+
+- name: Certbot renewal timer
+  ansible.builtin.systemd:
+    name: certbot.timer
+    state: started
+    enabled: true

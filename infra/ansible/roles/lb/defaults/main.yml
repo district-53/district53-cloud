@@ -1,0 +1,5 @@
+---
+lb_strategy: least_conn
+certbot_domain: "{{ domain }}"
+certbot_email: ""
+certbot_webroot: /var/www/certbot

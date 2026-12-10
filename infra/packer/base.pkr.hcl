@@ -1,17 +1,8 @@
+build {
+  name = "base"
 
-source "amazon-ebs" "base" {
-  ami_name      = "d53-base-${local.build_ts}"
-  region        = var.region
-  instance_type = var.instance_type
-  ssh_username = "ubuntu"
-  subnet_filter {
-    filters = {
-      "tag:Name" = var.build_subnet_name
-    }
-  }
-  associate_public_ip_address           = false
-  ssh_interface                         = "private_ip"
-  temporary_security_group_source_cidrs = [var.build_ssh_cidr]
+  source "source.amazon-ebs.d53" {
+    ami_name = "d53-base-${local.build_ts}"
   
   source_ami_filter {
     filters = {
@@ -23,15 +14,11 @@ source "amazon-ebs" "base" {
     owners      = ["099720109477"]
   }
 
-  tags = merge(local.common_tags, {
+  tags = merge(local.tags, {
     Name = "d53-base"
     Role = "base"
   })
 }
-
-build {
-  sources = ["source.amazon-ebs.base"]
-  name    = "base"
 
   provisioner "shell" {
     inline = ["cloud-init status --wait"]
@@ -48,9 +35,9 @@ build {
       "scripts/03-install-aws-cli.sh",
       "scripts/04-install-consul.sh",
       "scripts/05-install-ssm-agent.sh",
-      "scripts/12-add_user_ansible.sh",
-      "scripts/13-add-datadog-agent.sh",
-      "scripts/07-cleanup.sh"
+      "scripts/06-add-ansible-user.sh",
+      "scripts/07-install-datadog-agent.sh",
+      "scripts/99-cleanup.sh",
     ]
   }
 }

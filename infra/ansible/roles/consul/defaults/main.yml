@@ -1,0 +1,28 @@
+---
+consul_datacenter: "{{ d53_env }}"
+consul_data_dir: /opt/consul
+consul_retry_join: "{{ groups['consul'] }}"
+consul_bootstrap_expect: "{{ groups['consul'] | length }}"
+consul_from_ip: "{{ vpc_cidr }}"
+consul_gossip_port: 8301
+consul_server_ports:
+  - 8300
+  - 8501
+
+consul_ca_file: /etc/consul.d/tls/consul-agent-ca.pem
+consul_server_cert_file: "/etc/consul.d/tls/{{ consul_datacenter }}-server-consul-0.pem"
+consul_server_key_file: "/etc/consul.d/tls/{{ consul_datacenter }}-server-consul-0-key.pem"
+
+consul_services:
+  lb:
+    - name: lb
+      port: 80
+      check: tcp
+  db:
+    - name: postgres
+      port: 5432
+      check: tcp
+  apps:
+    - name: app
+      port: "{{ app_port }}"
+      check: http

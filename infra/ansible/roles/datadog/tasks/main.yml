@@ -1,0 +1,59 @@
+---
+- name: Create datadog.yaml
+  ansible.builtin.template:
+    src: datadog.yaml.j2
+    dest: /etc/datadog-agent/datadog.yaml
+    owner: dd-agent
+    group: dd-agent
+    mode: "0640"
+  no_log: true
+  notify: Restart datadog-agent
+
+- name: Create check config directories
+  ansible.builtin.file:
+    path: "/etc/datadog-agent/conf.d/{{ item.key }}.d"
+    state: directory
+    owner: dd-agent
+    group: dd-agent
+    mode: "0755"
+  loop: "{{ datadog_checks | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+
+- name: Create check configs
+  ansible.builtin.copy:
+    content: "{{ item.value | to_nice_yaml }}"
+    dest: "/etc/datadog-agent/conf.d/{{ item.key }}.d/conf.yaml"
+    owner: dd-agent
+    group: dd-agent
+    mode: "0640"
+  loop: "{{ datadog_checks | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  no_log: true
+  notify: Restart datadog-agent
+
+- name: Add dd-agent to extra groups (log access)
+  ansible.builtin.user:
+    name: dd-agent
+    groups: "{{ datadog_extra_groups }}"
+    append: true
+  when: datadog_extra_groups | length > 0
+  notify: Restart datadog-agent
+
+- name: Enable and start agent
+  ansible.builtin.systemd:
+    name: datadog-agent
+    enabled: true
+    state: started
+
+- name: Apply pending restarts
+  ansible.builtin.meta: flush_handlers
+
+- name: Verify agent is running
+  ansible.builtin.command: datadog-agent status
+  register: dd_status
+  retries: 12
+  delay: 5
+  until: dd_status.rc == 0
+  changed_when: false

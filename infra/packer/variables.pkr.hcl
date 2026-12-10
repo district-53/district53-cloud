@@ -5,11 +5,13 @@ variable "region" {
 
 variable "instance_type" {
   type    = string
+  description = "Type of the temporary build instance"
   default = "t3.small"
 }
 
 variable "ansible_pubkey_file" {
   type    = string
+  description = "Path to the public key for Ansible SSH access"
   default = "keys/ansible.pub"
 }
 
@@ -26,7 +28,7 @@ variable "git_commit" {
 variable "build_subnet_name" {
   description = "Subnet where the temporary build instance runs"
   type        = string
-  default     = "d53-mgmt-app"
+  default     = "d53-dev-app"
 }
 
 variable "build_ssh_cidr" {
@@ -37,13 +39,12 @@ variable "build_ssh_cidr" {
 
 locals {
   build_ts   = formatdate("YYYYMMDD-hhmm", timestamp())
-  build_date = formatdate("YYYY-MM-DD", timestamp())
 
   common_tags = {
     Project     = "district53"
-    ManagedBy   = "Packer"
-    Environment  = var.environment
-    "Build Date" = local.build_date
-    "Git Commit" = var.git_commit
+    Env         = var.environment
+    ManagedBy   = "packer"
+    BuildDate   = formatdate("YYYY-MM-DD", timestamp())
+    GitCommit   = var.git_commit
   }
 }

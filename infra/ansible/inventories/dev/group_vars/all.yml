@@ -1,0 +1,9 @@
+---
+d53_env: dev
+aws_region: eu-north-1
+vpc_cidr: 10.10.0.0/16
+
+domain: district53.pp.ua
+certbot_email: ivasmachylo@gmail.com
+
+s3_bucket: "district53-{{ d53_env }}-pictures-bucket"

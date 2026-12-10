@@ -1,0 +1,4 @@
+---
+postgres_version: 18
+db_listen: "{{ inventory_hostname }}"
+app_ips: "{{ groups['app'] }}"

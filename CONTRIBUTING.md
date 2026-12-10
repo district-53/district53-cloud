@@ -1,7 +1,7 @@
 # Working with app-local and app-cloud
 
 **app-local owns the code, app-cloud owns where it runs.**
-The only link between them is a version tag of app-local.
+The only link between them: the `config` job clones district53-local and deploys it.
 
 ## 1. Setup (once)
     mkdir district53 && cd district53

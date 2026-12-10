@@ -32,7 +32,7 @@ pipeline {
                     ansiblePlaybook(
                         installation: 'ansible',
                         playbook: 'site.yml',
-                        inventory: "inventory/${params.ENV}.aws_ec2.yml",
+                        inventory: "inventories/${params.ENV}",
                         extraVars: [d53_env: params.ENV],
                         extras: '--syntax-check'
                     )
@@ -43,7 +43,7 @@ pipeline {
         stage('Show Inventory') {
             steps {
                 dir('infra/ansible') {
-                    sh "ansible-inventory -i inventory/${params.ENV}.aws_ec2.yml --graph"
+                    sh "ansible-inventory -i inventories/${params.ENV} --graph"
                 }
             }
         }
@@ -55,7 +55,7 @@ pipeline {
                         installation: 'ansible',
                         hosts: 'all',
                         module: 'ping',
-                        inventory: "inventory/${params.ENV}.aws_ec2.yml",
+                        inventory: "inventories/${params.ENV}",
                         credentialsId: 'ansible-ssh-key',
                         colorized: true
                     )
@@ -77,7 +77,7 @@ pipeline {
                     ansiblePlaybook(
                         installation: 'ansible',
                         playbook: 'site.yml',
-                        inventory: "inventory/${params.ENV}.aws_ec2.yml",
+                        inventory: "inventories/${params.ENV}",
                         credentialsId: 'ansible-ssh-key',
                         colorized: true,
                         extraVars: [d53_env: params.ENV]

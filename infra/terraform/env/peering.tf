@@ -21,7 +21,7 @@ resource "aws_vpc_peering_connection" "mgmt" {
   peer_vpc_id = data.aws_vpc.mgmt.id
   peer_region = var.mgmt_region
 
-  tags = { Name = "d53-${var.env}-mgmt" }
+  tags = { Name = "${local.name_prefix}-mgmt" }
 }
 
 resource "aws_vpc_peering_connection_accepter" "mgmt" {
@@ -30,7 +30,7 @@ resource "aws_vpc_peering_connection_accepter" "mgmt" {
   vpc_peering_connection_id = aws_vpc_peering_connection.mgmt.id
   auto_accept               = true
 
-  tags = { Name = "d53-${var.env}-mgmt" }
+  tags = { Name = "${local.name_prefix}-mgmt" }
 }
 
 resource "aws_route" "to_mgmt" {

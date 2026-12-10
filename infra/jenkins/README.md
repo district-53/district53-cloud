@@ -1,52 +1,73 @@
-# Jenkins VM
+# Jenkins
 
-Vagrant creates the VM from the base box. Ansible installs Java and Jenkins and configures them (no setup wizard, plugins, admin account with JCasC).
+Jenkins runs on EC2 in **eu-central-1** (created by `infra/terraform/jenkins_setup`), with no open ports.
+It is configured only by code. Changes made in the Jenkins UI are lost when it is rebuilt.
 
-## Before you start
-Create the admin password file:
-```bash
-echo "your-password" > infra/secrets/jenkins_admin_password
+```text
+jenkins/
+├── ansible/
+│   ├── jenkins.yml                 installs Jenkins, plugins and the JCasC config
+│   ├── plugins.txt                 plugins
+│   └── templates/jenkins.yaml.j2   JCasC: admin user, credentials, theme, the 3 jobs
+└── pipelines/                      packer, infra, config Jenkinsfiles
 ```
 
-## Run
-```bash
-cd infra/jenkins
-vagrant up
+## Jobs
+
+| Job | Does | Main parameters |
+|---|---|---|
+| `packer` | builds AMIs | `base`, `db`, `app`, `lb`, `ACTION=validate/build` |
+| `infra` | Terraform for an environment | `ENV`, `ACTION=plan/apply/stop/start` |
+| `config` | Ansible: configure servers, deploy the app | `ENV`, `APP_BRANCH` |
+
+Every job has `BRANCH`: the district53-cloud branch to run, so a PR can be tested before merge.
+The first run of a new job only loads the parameters; after that use **Build with Parameters**.
+
+## Open Jenkins
+
+```powershell
+aws ssm start-session --region eu-central-1 --target <jenkins-instance-id> --document-name AWS-StartPortForwardingSession --parameters "portNumber=8080,localPortNumber=8080"
 ```
-On Apple Silicon:
+Open http://localhost:8080 and log in as `admin` (password in the `d53/jenkins` secret).
+If you see `Bad EOL`, use a private window (old cookies).
+
+## Bootstrap (new Jenkins, or after changing `ansible/`)
+
+Runs the playbook on the Jenkins server itself, so secrets never leave AWS and it works from Windows.
+
+1. `aws ssm start-session --region eu-central-1 --target <jenkins-instance-id>`
+2. On the server:
+
 ```bash
-JENKINS_BOX=bento/ubuntu-24.04 vagrant up
+sudo -i
+apt-get update && apt-get install -y ansible git python3-boto3
+BRANCH=main
+
+python3 - <<'PY'
+import boto3, json, os
+s = json.loads(boto3.client("secretsmanager", region_name="eu-north-1")
+               .get_secret_value(SecretId="d53/jenkins")["SecretString"])
+v = {"jenkins_admin_password": s["admin_password"],
+     "ansible_ssh_key": s["ansible_key"],
+     "cloudflare_api_token": s["cloudflare_api_token"]}
+fd = os.open("/root/jenkins-vars.json", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+os.write(fd, json.dumps(v).encode()); os.close(fd)
+PY
+
+git clone --depth 1 -b "$BRANCH" https://github.com/district-53/district53-cloud.git /root/d53
+printf '[jenkins]\nlocalhost ansible_connection=local\n' > /root/inv.ini
+cd /root/d53/infra/jenkins/ansible
+ansible-playbook -i /root/inv.ini jenkins.yml -e @/root/jenkins-vars.json || echo "PLAYBOOK FAILED"
+cd /root && shred -u /root/jenkins-vars.json && rm -rf /root/d53 /root/inv.ini
 ```
 
-Open http://192.168.56.30:8080 and log in as `admin` with the password from `infra/secrets/jenkins_admin_password`.
+It should end with `failed=0`.
 
-## Change config
-Edit `ansible/jenkins.yml`, `ansible/plugins.txt` or `ansible/templates/jenkins.yaml.j2`, then:
-```bash
-vagrant provision
+## Stop / start (save money)
+
+Jenkins and its NAT (`d53-mgmt-nat`) are in eu-central-1:
+```powershell
+aws ec2 stop-instances  --region eu-central-1 --instance-ids <jenkins-id> <nat-id>
+aws ec2 start-instances --region eu-central-1 --instance-ids <jenkins-id> <nat-id>
 ```
-
-## Pipelines
-
-Jenkins creates 3 jobs on startup. Jenkinsfiles are in `infra/jenkins/pipelines/` and are read from `main`.
-
-| Job      | Runs on      | What it does                                                    |
-|----------|--------------|-----------------------------------------------------------------|
-| `packer` | `host` agent | validate or build images: `base`, `db`, `app`, `lb`, `jenkins`  |
-| `infra`  | `host` agent | `up`, `reload`, `halt` or `destroy` selected VMs                |
-| `config` | Jenkins      | Ansible: syntax check, ping, run `site.yml`                     |
-
-### Ansible key
-Generate it as described in `infra/packer/README.md`(`infra/packer/keys/ansible`). `vagrant provision` adds it to Jenkins as the `ansible-ssh-key` credential.
-
-### Agent: `host`
-Packer and Vagrant run on the host machine, not inside the Jenkins VM.
-
-Requirements: Java 17+, Packer, Vagrant, VirtualBox.
-
-1. `mkdir -p ~/jenkins-agent`
-2. In Jenkins: Manage Jenkins → Nodes → `host`, copy the commands and run them in `~/jenkins-agent`. Don't share the secret.
-3. Wait for `INFO: Connected`. Keep the terminal open.
-
-### Run a job
-The first run of a job only loads the parameters. After that use **Build with Parameters**.
+Build history is kept while stopped; it is lost only when Jenkins is recreated.
