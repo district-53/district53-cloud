@@ -10,7 +10,10 @@ pipeline {
 
     parameters {
         choice(name: 'ENV', choices: ['dev', 'stage', 'prod'], description: 'Environment to configure')
-        string(name: 'APP_BRANCH', defaultValue: 'main', description: 'Branch of district53-local (app code)')
+        gitParameter(name: 'APP_BRANCH', description: 'Branch of district53-local (app code)',
+                     type: 'PT_BRANCH', defaultValue: 'main', branchFilter: 'origin/(.*)',
+                     useRepository: '.*district53-local.*', sortMode: 'ASCENDING_SMART',
+                     selectedValue: 'DEFAULT', quickFilterEnabled: true)
     }
 
     environment {

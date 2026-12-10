@@ -74,7 +74,19 @@ jobs:
         pipelineJob(name) {
           description(text)
           parameters {
-            stringParam('BRANCH', '{{ jenkins_pipelines_branch }}', 'Branch of district53-cloud to run from')
+            gitParameter {
+              name('BRANCH')
+              description('Branch of district53-cloud to run from')
+              type('PT_BRANCH')
+              defaultValue('{{ jenkins_pipelines_branch }}')
+              branchFilter('origin/(.*)')
+              useRepository('.*district53-cloud.*')
+              sortMode('ASCENDING_SMART')
+              selectedValue('DEFAULT')
+              quickFilterEnabled(true)
+              branch('')
+              tagFilter('*')
+            }
           }
           definition {
             cpsScm {
