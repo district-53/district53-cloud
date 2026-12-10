@@ -34,3 +34,8 @@ variable "spot" {
   type    = bool
   default = false
 }
+
+variable "auto_stop" {
+  type        = bool
+  default     = true
+}

@@ -32,3 +32,6 @@ instances = {
   db     = { count = 1, ami = "d53-db-*", type = "t3.small", subnet = "db", spot = false }
   consul = { count = 1, ami = "d53-base-*", type = "t3.micro", subnet = "app", spot = true }
 }
+
+enable_auto_stop = true
+stop_cron        = "cron(59 21 * * ? *)" #UTC, winter in Kyiv +2

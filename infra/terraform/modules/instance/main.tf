@@ -39,6 +39,7 @@ resource "aws_instance" "instance" {
   tags = {
     Name = "${var.name_prefix}-${var.role}-${count.index + 1}"
     Role = var.role
+    Autostop = tostring(var.auto_stop) 
   }
 
   lifecycle {

@@ -52,3 +52,13 @@ variable "instances" {
     spot   = bool
   }))
 }
+
+variable "enable_auto_stop" {
+  type    = bool
+  default = false
+}
+
+variable "stop_cron" {
+  type    = string
+  default = "cron(59 21 * * ? *)" #UTC, winter in Kyiv +2
+}

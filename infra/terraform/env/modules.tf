@@ -37,3 +37,11 @@ module "instance" {
   security_group_ids   = [module.security.sg_ids[each.key]]
   iam_instance_profile = aws_iam_instance_profile.ec2.name
 }
+
+module "ec2_scheduler" {
+  source = "../modules/ec2-scheduler"
+
+  name_prefix      = "d53-mgmt"
+  enable_auto_stop = var.enable_auto_stop
+  stop_cron        = var.stop_cron
+}
