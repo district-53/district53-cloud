@@ -22,7 +22,7 @@ consul_services:
     - name: postgres
       port: 5432
       check: tcp
-  apps:
+  app:
     - name: app
       port: "{{ app_port }}"
       check: http
