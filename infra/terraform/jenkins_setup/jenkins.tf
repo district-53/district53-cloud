@@ -2,6 +2,8 @@ data "aws_ssm_parameter" "ubuntu" {
   name = "/aws/service/canonical/ubuntu/server/26.04/stable/current/amd64/hvm/ebs-gp3/ami-id"
 }
 
+# Trivy AVD-AWS-0104 (egress to anywhere): Jenkins needs GitHub, plugins and AWS APIs
+#trivy:ignore:AVD-AWS-0104
 resource "aws_security_group" "jenkins" {
   name        = "d53-jenkins"
   description = "Only SSM"

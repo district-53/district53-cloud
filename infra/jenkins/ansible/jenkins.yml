@@ -9,6 +9,7 @@
     jenkins_pipelines_branch: main
     terraform_version: "1.15.8"
     packer_version: "1.16.3"
+    trivy_version: "0.77.0"
 
   tasks:
     - name: Check that the secrets are set
@@ -44,6 +45,14 @@
       loop:
         - { name: terraform, version: "{{ terraform_version }}" }
         - { name: packer, version: "{{ packer_version }}" }
+
+    - name: Install Trivy (pinned version)
+      ansible.builtin.unarchive:
+        src: "https://github.com/aquasecurity/trivy/releases/download/v{{ trivy_version }}/trivy_{{ trivy_version }}_Linux-64bit.tar.gz"
+        dest: /usr/local/bin
+        remote_src: true
+        include: [trivy]
+        creates: /usr/local/bin/trivy
 
     - name: Download AWS CLI v2
       ansible.builtin.unarchive:

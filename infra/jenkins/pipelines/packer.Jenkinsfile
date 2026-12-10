@@ -2,7 +2,7 @@ List selectImages() {
     def images = ['app', 'db', 'lb'].findAll { params[it] }
 
     def baseCount = sh(script: "aws ec2 describe-images --owners self --filters Name=tag:Role,Values=base --query 'length(Images)' --output text", returnStdout: true).trim()
-    
+
     if (params.base || (!images.isEmpty() && baseCount == '0')) {
         images.add(0, 'base')
     }

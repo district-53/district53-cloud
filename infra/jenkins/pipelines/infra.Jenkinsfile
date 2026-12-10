@@ -52,6 +52,16 @@ pipeline {
             }
         }
 
+        stage('Scan plan') {
+            when { expression { params.ACTION in ['plan', 'apply'] } }
+            steps {
+                dir('infra/terraform/env') {
+                    sh "terraform show -json ${params.ENV}.tfplan > tfplan.json"
+                    sh 'trivy config --severity HIGH,CRITICAL --ignorefile ../.trivyignore --exit-code 1 tfplan.json'
+                }
+            }
+        }
+
         stage('Approve') {
             when { expression { params.ACTION == 'apply' } }
             steps {
