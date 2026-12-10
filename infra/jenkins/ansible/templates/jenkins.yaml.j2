@@ -70,9 +70,9 @@ jobs:
         infra: 'Terraform for one environment: <b>plan</b>, <b>apply</b> (asks for approval), or <b>stop</b> / <b>start</b> its servers.',
         config: 'Ansible: configures all servers of one environment and deploys the app.'
       ]
-      jobs.each { name, text ->
-        pipelineJob(name) {
-          description(text)
+      jobs.each { jobName, jobText ->
+        pipelineJob(jobName) {
+          description(jobText)
           parameters {
             gitParameter {
               name('BRANCH')
@@ -96,7 +96,7 @@ jobs:
                   branch('^${BRANCH}')
                 }
               }
-              scriptPath('infra/jenkins/pipelines/' + name + '.Jenkinsfile')
+              scriptPath('infra/jenkins/pipelines/' + jobName + '.Jenkinsfile')
               lightweight(false)
             }
           }
