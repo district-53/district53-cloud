@@ -1,6 +1,3 @@
-
-# Trivy AVD-AWS-0132 (no customer KMS key): AES256 is enough for us
-#trivy:ignore:AVD-AWS-0132
 resource "aws_s3_bucket" "pictures" {
   bucket        = var.name
   force_destroy = var.force_destroy
@@ -13,6 +10,8 @@ resource "aws_s3_bucket_versioning" "pictures" {
   }
 }
 
+# Trivy AVD-AWS-0132 (no customer KMS key): AES256 is enough for us
+#trivy:ignore:AVD-AWS-0132
 resource "aws_s3_bucket_server_side_encryption_configuration" "pictures" {
   bucket = aws_s3_bucket.pictures.id
   rule {
