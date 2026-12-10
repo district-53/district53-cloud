@@ -1,6 +1,0 @@
----
-postgres_version: 18
-db_name: "hall"
-db_user: "hall_app"
-db_listen: "{{ inventory_hostname }}"
-app_ips: "{{ groups['apps'] }}"

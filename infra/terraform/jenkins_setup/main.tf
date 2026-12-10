@@ -1,29 +1,10 @@
-terraform {
-  required_version = ">= 1.15.0"
-  required_providers {
-    aws = {
-      source  = "hashicorp/aws"
-      version = ">= 6.70.0"
-    }
-  }
+module "mgmt_network" {
+  source = "../modules/network"
 
-  backend "s3" {
-    bucket       = "d53-jenkins-tfstate-997969683865"
-    key          = "jenkins-setup/terraform.tfstate"
-    region       = "eu-north-1"
-    encrypt      = true
-    use_lockfile = true
-  }
-}
-
-provider "aws" {
-  region = var.region
-  default_tags {
-    tags = {
-      Project   = "district53"
-      Env       = "mgmt"
-      ManagedBy = "terraform"
-      Repo      = "district53-cloud"
-    }
-  }
+  name_prefix        = "d53-mgmt"
+  vpc_cidr           = var.vpc_cidr
+  az                 = var.az
+  public_subnet_cidr = var.public_subnet_cidr
+  app_subnet_cidr    = var.app_subnet_cidr
+  db_subnet_cidr     = var.db_subnet_cidr
 }

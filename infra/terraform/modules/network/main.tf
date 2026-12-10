@@ -1,24 +1,30 @@
+# One VPC in one AZ: public subnet (lb, NAT), app subnet, db subnet.
+# The app and db subnets reach the internet through the NAT instance (nat.tf).
+
 # VPC
 resource "aws_vpc" "this" {
   cidr_block           = var.vpc_cidr
   enable_dns_support   = true
   enable_dns_hostnames = true
 
-  tags = {
-    Name = "${var.name_prefix}-vpc"
-  }
+  tags = { Name = "${var.name_prefix}-vpc" }
 }
 
-# Subnets
+# IGW
+resource "aws_internet_gateway" "this" {
+  vpc_id = aws_vpc.this.id
+
+  tags = { Name = "${var.name_prefix}-igw" }
+}
+
+# Subnets 
 resource "aws_subnet" "public" {
   vpc_id                  = aws_vpc.this.id
   cidr_block              = var.public_subnet_cidr
   availability_zone       = var.az
   map_public_ip_on_launch = true
 
-  tags = {
-    Name = "${var.name_prefix}-public"
-  }
+  tags = { Name = "${var.name_prefix}-public" }
 }
 
 resource "aws_subnet" "app" {
@@ -26,9 +32,7 @@ resource "aws_subnet" "app" {
   cidr_block        = var.app_subnet_cidr
   availability_zone = var.az
 
-  tags = {
-    Name = "${var.name_prefix}-app"
-  }
+  tags = { Name = "${var.name_prefix}-app" }
 }
 
 resource "aws_subnet" "db" {
@@ -36,26 +40,27 @@ resource "aws_subnet" "db" {
   cidr_block        = var.db_subnet_cidr
   availability_zone = var.az
 
-  tags = {
-    Name = "${var.name_prefix}-db"
-  }
+  tags = { Name = "${var.name_prefix}-db" }
 }
 
-# Public Route Table
-resource "aws_internet_gateway" "this" {
-  vpc_id = aws_vpc.this.id
-
-  tags = {
-    Name = "${var.name_prefix}-igw"
-  }
-}
+# Route Tables
 
 resource "aws_route_table" "public" {
   vpc_id = aws_vpc.this.id
 
-  tags = {
-    Name = "${var.name_prefix}-public-rt"
-  }
+  tags = { Name = "${var.name_prefix}-public-rt" }
+}
+
+resource "aws_route_table" "app" {
+  vpc_id = aws_vpc.this.id
+
+  tags = { Name = "${var.name_prefix}-app-rt" }
+}
+
+resource "aws_route_table" "db" {
+  vpc_id = aws_vpc.this.id
+
+  tags = { Name = "${var.name_prefix}-db-rt" }
 }
 
 resource "aws_route_table_association" "public" {
@@ -63,27 +68,9 @@ resource "aws_route_table_association" "public" {
   route_table_id = aws_route_table.public.id
 }
 
-# App Route Table
-resource "aws_route_table" "app" {
-  vpc_id = aws_vpc.this.id
-
-  tags = {
-    Name = "${var.name_prefix}-app-rt"
-  }
-}
-
 resource "aws_route_table_association" "app" {
   subnet_id      = aws_subnet.app.id
   route_table_id = aws_route_table.app.id
-}
-
-# DB Route Table
-resource "aws_route_table" "db" {
-  vpc_id = aws_vpc.this.id
-
-  tags = {
-    Name = "${var.name_prefix}-db-rt"
-  }
 }
 
 resource "aws_route_table_association" "db" {
@@ -91,6 +78,7 @@ resource "aws_route_table_association" "db" {
   route_table_id = aws_route_table.db.id
 }
 
+# Routes to the internet
 resource "aws_route" "public_internet" {
   route_table_id         = aws_route_table.public.id
   destination_cidr_block = "0.0.0.0/0"
@@ -102,6 +90,7 @@ resource "aws_route" "app_internet" {
   destination_cidr_block = "0.0.0.0/0"
   network_interface_id   = aws_instance.nat.primary_network_interface_id
 }
+
 resource "aws_route" "db_internet" {
   route_table_id         = aws_route_table.db.id
   destination_cidr_block = "0.0.0.0/0"

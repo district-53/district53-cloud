@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
-sudo apt install -y \
+apt install -y \
     git \
     curl \
     wget \

@@ -2,13 +2,13 @@
 set -euo pipefail
 
 # Update package lists
-sudo apt update
+apt update
 
 # Upgrade all packages
-sudo apt upgrade -y
+apt upgrade -y
 
 # Install essential packages
-sudo apt install -y \
+apt install -y \
     software-properties-common \
     apt-transport-https \
     ca-certificates \
@@ -16,4 +16,4 @@ sudo apt install -y \
     lsb-release
 
 # Set timezone to UTC
-sudo timedatectl set-timezone UTC
+timedatectl set-timezone UTC

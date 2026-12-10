@@ -1,50 +1,55 @@
-## IAM access (account-setup)
-### What is created
+# district53-cloud
 
-| Resource | Name | Permissions |
+Where **Hall of Tourneys** runs: AWS infrastructure, server images, configuration and CI/CD for the
+[district53-local](https://github.com/district-53/district53-local) app.
+
+Live app: **https://district53.pp.ua**
+
+## What's in the repo
+
+| Folder | What it is | README |
 |---|---|---|
-| IAM group | `engineers` | ReadOnlyAccess, SignInLocalDevelopmentAccess, IAMUserChangePassword, SSM sessions (start/terminate) |
-| IAM group | `admins` | AdministratorAccess |
-| IAM users | from `var.team` | console password, must change it on first login |
-| IAM role + instance profile | `d53-jenkins` | AmazonEC2FullAccess, IAMFullAccess, AmazonS3FullAccess, AmazonSSMManagedInstanceCore |
+| `infra/terraform/` | AWS: account setup, Jenkins, environments, modules | [terraform](infra/terraform/README.md) |
+| `infra/packer/` | AMIs: `base`, `lb`, `app`, `db` | [packer](infra/packer/README.md) |
+| `infra/ansible/` | configures the servers and deploys the app | [ansible](infra/ansible/README.md) |
+| `infra/jenkins/` | Jenkins: bootstrap playbook, JCasC, the 3 pipelines | [jenkins](infra/jenkins/README.md) |
+| `bots/jira-report/` | daily Jira report to Discord (GitHub Actions) | [bot](bots/jira-report/README.md) |
+| `.github/` | linters, gitleaks, PR template | |
 
-### Add or remove a team member
+## Architecture
 
-Edit `var.team` in `variables.tf`. Key = user name, value = list of groups
-
-Allowed groups: `engineers`, `admins`. To remove a user, delete the line.
-
-### USE
-
-```bash
-terraform init
-terraform validate
-terraform plan
+```text
+ Users ──HTTPS──> Cloudflare DNS (district53.pp.ua)
+                        │
+ eu-north-1             ▼                                         eu-central-1
+┌───────────────── dev VPC 10.10.0.0/16 ─────────────────┐       ┌──── mgmt VPC 10.0.0.0/16 ────┐
+│ public  lb (Nginx, certbot) + Elastic IP, NAT           │       │ Jenkins (no open ports)       │
+│ app     app-1, app-2 (Flask, gunicorn), consul          │◄─────►│ NAT                           │
+│ db      PostgreSQL                                      │ VPC   │ reached with an SSM tunnel    │
+└────────────────────────────────────────────────────────┘ peering└───────────────────────────────┘
+ S3: pictures, Terraform state    Secrets Manager: d53/jenkins, d53/dev/app    Datadog: logs and metrics
 ```
 
-### Get the first password
+- Every server is created by Terraform from our modules, from AMIs built by Packer.
+- Jenkins is in another region, so it doesn't use the 8 vCPU quota of `eu-north-1`.
+- `lb`, `app` and `consul` are spot instances; `db` is on-demand.
+- No secrets in git or in the Terraform state: they are in Secrets Manager.
 
-PowerShell:
-```powershell
-(terraform output -json password | ConvertFrom-Json).<user_name>
-```
-### First login
+## Bring it up (in this order)
 
-1. Open `https://<account-id>.signin.aws.amazon.com/console`
-2. Sign in with your user name and the temporary password
-3. Set a new password
+| # | Step | How | Where |
+|---|---|---|---|
+| 1 | Account: IAM, state buckets, budget, secrets | `terraform apply` in `infra/terraform/account-setup` | your PC, admin |
+| 2 | Fill the secrets `d53/jenkins` and `d53/<env>/app` | AWS console or CLI | your PC |
+| 3 | Jenkins and the mgmt network | `terraform apply` in `infra/terraform/jenkins_setup` | your PC, admin |
+| 4 | Install and configure Jenkins | bootstrap over SSM | [jenkins README](infra/jenkins/README.md) |
+| 5 | dev network only (Packer builds inside it) | `terraform apply -target=module.network -var-file=workspace_vars/dev.tfvars` in `infra/terraform/env` | your PC |
+| 6 | Build the AMIs | Jenkins `packer` job | Jenkins |
+| 7 | Servers, DNS, peering | Jenkins `infra` job, `apply` | Jenkins |
+| 8 | Configure the servers, deploy the app | Jenkins `config` job | Jenkins |
 
-### CLI access without access keys
-Requires AWS CLI 2.32.0 or newer.
+Day to day you only run `config` (new app code) and `infra` (infra changes, `stop`/`start`).
 
-```bash
-aws login --profile d53
-aws sts get-caller-identity --profile d53
-```
-### Connect to a VM with SSM
+## Contributing
 
-Install the [Session Manager plugin](https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-working-with-install-plugin.html), then:
-
-```bash
-aws ssm start-session --target <instance-id> --profile d53
-```
+Branches, commits and PRs: [CONTRIBUTING.md](CONTRIBUTING.md).

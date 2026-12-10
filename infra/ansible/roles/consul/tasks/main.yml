@@ -1,0 +1,131 @@
+---
+- name: Consul TLS folder
+  ansible.builtin.file:
+    path: /etc/consul.d/tls
+    state: directory
+    owner: consul
+    group: consul
+    mode: "0700"
+
+- name: Consul CA cert
+  ansible.builtin.copy:
+    content: "{{ consul_ca_cert }}"
+    dest: "{{ consul_ca_file }}" 
+    owner: consul
+    group: consul
+    mode: "0644"
+  notify: Restart consul
+
+- name: Consul server cert
+  ansible.builtin.copy:
+    content: "{{ consul_server_cert }}"
+    dest: "{{ consul_server_cert_file }}"
+    owner: consul
+    group: consul
+    mode: "0644"
+  when: "'consul' in group_names"
+  notify: Restart consul
+
+- name: Consul server key
+  ansible.builtin.copy:
+    content: "{{ consul_server_key }}"
+    dest: "{{ consul_server_key_file }}" 
+    owner: consul
+    group: consul
+    mode: "0600"
+  when: "'consul' in group_names"
+  no_log: true
+  notify: Restart consul
+
+- name: Consul config
+  ansible.builtin.template:
+    src: consul.hcl.j2
+    dest: /etc/consul.d/consul.hcl
+    owner: consul
+    group: consul
+    mode: "0640"
+  no_log: true
+  notify: Restart consul
+
+- name: Consul services
+  ansible.builtin.template:
+    src: services.hcl.j2
+    dest: /etc/consul.d/services.hcl
+    owner: consul
+    group: consul
+    mode: "0640"
+  no_log: true
+  notify: Restart consul
+
+- name: Firewall on every VM
+  community.general.ufw:
+    rule: allow
+    port: "{{ consul_gossip_port }}"
+    from_ip: "{{ consul_from_ip }}"
+
+- name: Firewall on consul VM only
+  community.general.ufw:
+    rule: allow
+    port: "{{ item }}"
+    proto: tcp
+    from_ip: "{{ consul_from_ip }}"
+  loop: "{{ consul_server_ports }}"
+  when: "'consul' in group_names"
+
+- name: Start consul
+  ansible.builtin.systemd:
+    name: consul
+    state: started
+    enabled: true
+    no_block: "{{ 'consul' not in group_names }}"
+
+- name: Apply consul config now
+  ansible.builtin.meta: flush_handlers
+
+- name: Wait for consul HTTPS API
+  ansible.builtin.wait_for:
+    port: 8501
+    timeout: 60
+  when: "'consul' in group_names"
+
+- name: Agent ACL policy and token
+  when: inventory_hostname == groups['consul'][0]
+  no_log: true
+  environment:
+    CONSUL_HTTP_ADDR: "https://127.0.0.1:8501"
+    CONSUL_CACERT: "{{ consul_ca_file }}" 
+    CONSUL_HTTP_TOKEN: "{{ consul_management_token }}"
+  block:
+    - name: Wait for consul leader
+      ansible.builtin.command: consul operator raft list-peers
+      register: raft
+      until: "'leader' in raft.stdout"
+      retries: 30
+      delay: 5
+      changed_when: false
+
+    - name: Check agent policy
+      ansible.builtin.command: consul acl policy read -name agent
+      register: agent_policy
+      failed_when: false
+      changed_when: false
+
+    - name: Create agent policy
+      ansible.builtin.command: >-
+        consul acl policy create -name agent
+        -rules 'node_prefix "" { policy = "write" } service_prefix "" { policy = "write" }'
+      when: agent_policy.rc != 0
+
+    - name: Check agent token
+      ansible.builtin.command: consul acl token read -self
+      environment:
+        CONSUL_HTTP_TOKEN: "{{ consul_agent_token }}"
+      register: agent_token
+      failed_when: false
+      changed_when: false
+
+    - name: Create agent token
+      ansible.builtin.command: >-
+        consul acl token create -description "agent token"
+        -policy-name agent -secret "{{ consul_agent_token }}"
+      when: agent_token.rc != 0

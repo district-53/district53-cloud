@@ -19,7 +19,7 @@ resource "aws_security_group" "jenkins" {
 
 resource "aws_instance" "jenkins" {
   ami                    = data.aws_ssm_parameter.ubuntu.value
-  instance_type          = "c7i-flex.large"
+  instance_type          = var.jenkins_instance_type
   subnet_id              = module.mgmt_network.app_subnet_id
   vpc_security_group_ids = [aws_security_group.jenkins.id]
   iam_instance_profile   = "d53-jenkins"

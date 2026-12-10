@@ -4,15 +4,9 @@ keys/*
 !keys/*.pub
 infra/packer/keys/*
 !infra/packer/keys/*.pub
-infra/packer/output
 infra/packer/packer_cache/
-infra/packer/.vagrant
-infra/vms/.vagrant/
-infra/jenkins/.vagrant/
-*.box
-# Vagrant local state
-infra/.vagrant/
 packer.exe
+
 # Python cache & compiled files
 __pycache__/
 *.py[cod]
@@ -31,13 +25,12 @@ venv/
 # IDE local settings
 .vscode/
 .idea/
+
 # Infra secrets for local development
 infra/secrets/
 
 # macOS system files
 .DS_Store
-infra/packer/*/output/
-.vagrant/
 
 # Terraform
 .terraform/
