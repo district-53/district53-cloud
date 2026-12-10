@@ -10,7 +10,7 @@
 - name: Consul CA cert
   ansible.builtin.copy:
     content: "{{ consul_ca_cert }}"
-    dest: "{{ consul_ca_file }}" 
+    dest: "{{ consul_ca_file }}"
     owner: consul
     group: consul
     mode: "0644"
@@ -29,7 +29,7 @@
 - name: Consul server key
   ansible.builtin.copy:
     content: "{{ consul_server_key }}"
-    dest: "{{ consul_server_key_file }}" 
+    dest: "{{ consul_server_key_file }}"
     owner: consul
     group: consul
     mode: "0600"
@@ -93,7 +93,7 @@
   no_log: true
   environment:
     CONSUL_HTTP_ADDR: "https://127.0.0.1:8501"
-    CONSUL_CACERT: "{{ consul_ca_file }}" 
+    CONSUL_CACERT: "{{ consul_ca_file }}"
     CONSUL_HTTP_TOKEN: "{{ consul_management_token }}"
   block:
     - name: Wait for consul leader
