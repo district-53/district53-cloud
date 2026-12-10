@@ -17,7 +17,9 @@ resource "aws_internet_gateway" "this" {
   tags = { Name = "${var.name_prefix}-igw" }
 }
 
-# Subnets 
+# Subnets
+# Trivy AVD-AWS-0164: the public subnet holds only the lb and the NAT, both need one
+#trivy:ignore:AVD-AWS-0164
 resource "aws_subnet" "public" {
   vpc_id                  = aws_vpc.this.id
   cidr_block              = var.public_subnet_cidr

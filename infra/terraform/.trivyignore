@@ -1,0 +1,11 @@
+# Findings we accept by design. Same reasons as the #trivy:ignore comments in the code.
+# Egress to anywhere: servers need apt, pip, S3, SSM, Datadog
+AVD-AWS-0104
+# Public IPs in the public subnet: only the lb and the NAT live there
+AVD-AWS-0164
+# AES256 instead of a customer KMS key
+AVD-AWS-0132
+# Unencrypted root disk of the NAT instance (no data on it)
+AVD-AWS-0131
+# Ingress from the internet: lb ports 80 and 443 only
+AVD-AWS-0107

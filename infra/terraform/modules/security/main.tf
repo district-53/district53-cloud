@@ -8,6 +8,8 @@ resource "aws_security_group" "role" {
   tags = { Name = "${var.name_prefix}-${each.key}" }
 }
 
+# Trivy AVD-AWS-0104 (egress to anywhere): servers need apt, pip, S3, SSM and Datadog
+#trivy:ignore:AVD-AWS-0104
 resource "aws_vpc_security_group_egress_rule" "all" {
   for_each = aws_security_group.role
 
