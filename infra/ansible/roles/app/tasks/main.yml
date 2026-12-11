@@ -17,12 +17,19 @@
     mode: "0750"
 
 # Code
-- name: Copy app code
-  ansible.builtin.copy:
+- name: Sync app code
+  ansible.posix.synchronize:
     src: "{{ app_src }}"
     dest: /opt/hall/
-    owner: root
-    group: hall
+    recursive: true
+    archive: false
+    checksum: true
+    delete: true
+    rsync_opts:
+      - "--exclude=__pycache__"
+      - "--exclude=*.pyc"
+      - "--chown=root:hall"
+      - "--chmod=D750,F640"
   notify: Restart hall
 
 # Python
