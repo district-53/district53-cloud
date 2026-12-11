@@ -9,7 +9,7 @@ variable "enable_auto_stop" {
 
 variable "stop_cron" {
   type        = string
-  default     = "cron(0 22 * * ? *)"
+  default     = "cron(59 21 * * ? *)"
 }
 
 variable "schedule_tag_key" {
