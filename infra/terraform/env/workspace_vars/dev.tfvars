@@ -7,10 +7,10 @@ domain             = "district53.pp.ua"
 cloudflare_zone_id = "9d52453b0e81f9ad41d6fe97957a92d9"
 
 instances = {
-  lb     = { count = 1, ami = "d53-lb-*", type = "t3.micro", subnet = "public", spot = true }
+  lb     = { count = 1, ami = "d53-lb-*", type = "t3.micro", subnet = "public", spot = false }
   app    = { count = 2, ami = "d53-app-*", type = "t3.micro", subnet = "app", spot = true }
   db     = { count = 1, ami = "d53-db-*", type = "t3.small", subnet = "db", spot = false }
-  consul = { count = 1, ami = "d53-base-*", type = "t3.micro", subnet = "app", spot = true }
+  consul = { count = 1, ami = "d53-base-*", type = "t3.micro", subnet = "app", spot = false }
 }
 
 # Only the special rules

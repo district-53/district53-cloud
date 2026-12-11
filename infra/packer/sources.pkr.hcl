@@ -11,4 +11,5 @@ source "amazon-ebs" "d53" {
   associate_public_ip_address           = false
   ssh_interface                         = "private_ip"
   temporary_security_group_source_cidrs = [var.build_ssh_cidr]
+  spot_price = "auto"
 }
