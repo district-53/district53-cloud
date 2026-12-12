@@ -32,6 +32,7 @@
           - unzip
           - make
           - python3-boto3
+          - python3-venv
         state: present
         update_cache: true
 
