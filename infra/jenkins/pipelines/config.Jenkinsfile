@@ -74,6 +74,18 @@ pipeline {
             }
         }
 
+        stage('Tests') {
+            steps {
+                dir('app-repo/app') {
+                    sh '''
+                        python3 -m venv "$WORKSPACE/test-venv"
+                        "$WORKSPACE/test-venv/bin/pip" install -q -r requirements.txt -r requirements-dev.txt
+                        "$WORKSPACE/test-venv/bin/python" -m pytest tests -q -p no:cacheprovider
+                    '''
+                }
+            }
+        }
+
         stage('Run') {
             steps {
                 dir('infra/ansible') {
