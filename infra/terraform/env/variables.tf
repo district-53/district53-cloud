@@ -60,6 +60,7 @@ variable "instances" {
     type   = string
     subnet = string # public, app or db
     spot   = bool
+    backup = optional(bool, false)
   }))
   description = "Servers by role"
 }

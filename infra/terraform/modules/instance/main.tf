@@ -34,6 +34,7 @@ resource "aws_instance" "instance" {
 
   root_block_device {
     encrypted = true
+    tags      = var.backup ? { Backup = "daily" } : null
   }
 
   tags = {
@@ -45,4 +46,3 @@ resource "aws_instance" "instance" {
     ignore_changes = [ami]
   }
 }
-

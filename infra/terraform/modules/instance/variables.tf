@@ -34,3 +34,8 @@ variable "spot" {
   type    = bool
   default = false
 }
+
+variable "backup" {
+  type    = bool
+  default = false
+}

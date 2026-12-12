@@ -51,3 +51,26 @@ resource "aws_iam_role_policy" "jenkins_secrets" {
     }]
   })
 }
+
+resource "aws_iam_role_policy" "jenkins_dlm" {
+  name = "manage-dlm"
+  role = aws_iam_role.jenkins.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect = "Allow"
+      Action = [
+        "dlm:CreateLifecyclePolicy",
+        "dlm:GetLifecyclePolicy",
+        "dlm:GetLifecyclePolicies",
+        "dlm:UpdateLifecyclePolicy",
+        "dlm:DeleteLifecyclePolicy",
+        "dlm:TagResource",
+        "dlm:UntagResource",
+        "dlm:ListTagsForResource"
+      ]
+      Resource = "*"
+    }]
+  })
+}
