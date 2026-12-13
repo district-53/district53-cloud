@@ -15,6 +15,7 @@ module "servers" {
   }[each.value.subnet]
   security_group_ids   = [module.security.sg_ids[each.key]]
   iam_instance_profile = aws_iam_instance_profile.ec2.name
+  backup               = each.value.backup
 }
 
 moved {
