@@ -74,6 +74,44 @@ Remove-Item Env:CLOUDFLARE_API_TOKEN
 **New environment (`stage`):** copy `dev.tfvars` with new CIDRs, add `stage` to `envs` in account-setup
 (creates `d53/stage/app`), fill the secret, `terraform workspace new stage`, and add `inventories/stage/` in Ansible.
 
+## Database backups
+
+DLM (EC2 → Lifecycle Manager) takes a snapshot of every volume tagged `Backup=daily`.
+
+| What | Value |
+|---|---|
+| Disk | root disk of `db` (Postgres 18, data in `/var/lib/postgresql/18/main`), tagged by `backup = true` in `workspace_vars/<env>.tfvars` |
+| When | every day at 01:00 UTC |
+| Kept | the last 7 snapshots, older ones are deleted by DLM |
+| Snapshot tags | the disk's tags + `SnapshotCreator = DLM` |
+| Code | `env/backup.tf` (policy, role `d53-<env>-dlm`), `modules/instance` (`backup` flag), `account-setup/iam_jenkins.tf` (`manage-dlm`) |
+
+
+**Check that backups run:**
+```powershell
+aws ec2 describe-snapshots --region eu-north-1 --owner-ids self --filters "Name=tag:SnapshotCreator,Values=DLM" --query "sort_by(Snapshots,&StartTime)[].[SnapshotId,StartTime,State]" --output table
+```
+
+### Restore the database (disk lost or data broken)
+
+Replaces the root disk of `db` with a snapshot. The server keeps its ID and IP and reboots (a few minutes of downtime).
+**Everything written after the snapshot is lost.**
+
+```powershell
+$INST = aws ec2 describe-instances --region eu-north-1 --filters "Name=tag:Name,Values=d53-dev-db-1" "Name=instance-state-name,Values=running" --query "Reservations[0].Instances[0].InstanceId" --output text
+# pick a snapshot from the list above (the newest is the last one)
+$SNAP = "snap-..."
+aws ec2 create-replace-root-volume-task --region eu-north-1 --instance-id $INST --snapshot-id $SNAP
+# wait for "succeeded"
+aws ec2 describe-replace-root-volume-tasks --region eu-north-1 --filters "Name=instance-id,Values=$INST" --query "ReplaceRootVolumeTasks[-1].TaskState" --output text
+```
+
+Then:
+1. On `db` : `systemctl is-active postgresql` and `sudo -u postgres psql -d hall -c "\dt"`, then open the site.
+2. Jenkins `infra` job, `ENV=dev`, `plan` / `apply`: the new disk may come without `Backup=daily`, and without it DLM stops backing it up. Apply puts the tag back.
+3. The old disk stays detached for investigation. Delete it later in EC2 → Volumes.
+
+
 ## Rules
 
 - `terraform fmt -recursive` before every commit.
