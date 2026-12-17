@@ -30,8 +30,8 @@ variable "envs" {
 variable "ecr_repositories" {
   type = map(list(string))
   default = {
-    masons     = ["backend", "frontend"] 
-    district53 = []                      
+    masons     = ["backend", "frontend"]
+    district53 = []
   }
 }
 

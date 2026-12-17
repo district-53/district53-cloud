@@ -45,7 +45,7 @@ locals {
   }]
 
   # tagStatus depends for rulePriority
- keep_last_rule = [{
+  keep_last_rule = [{
     rulePriority = 100
     description  = "Keep only last ${var.keep_last_images} images"
     selection = {
