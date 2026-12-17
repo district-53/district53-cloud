@@ -40,6 +40,6 @@ resource "aws_iam_role_policy_attachment" "jenkins_ecr" {
 
 # Engineers can only pull
 resource "aws_iam_group_policy_attachment" "engineer_ecr" {
-  group      = aws_iam_role.engineers.name
+  group      = aws_iam_group.engineers.name
   policy_arn = "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryPullOnly"
 }
