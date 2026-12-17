@@ -2,11 +2,11 @@ variable "team" {
   description = "IAM user name => groups (engineers, admins)"
   type        = map(list(string))
   default = {
-    "pavlo"     = ["engineers", "admins"]
-    "volodymyr" = ["engineers", "admins"]
-    "mariia"    = ["engineers"]
-    "andrii"    = ["engineers"]
-    "ivanna"    = ["engineers"]
+    "pavlo"  = ["engineers", "admins"]
+    "mariia" = ["engineers"]
+    "andrii" = ["engineers"]
+    "bohdan" = ["engineers"]
+    "anna"   = ["engineers"]
   }
 }
 
