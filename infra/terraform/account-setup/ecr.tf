@@ -1,113 +1,45 @@
-#ECR
+resource "aws_ecr_repository" "masons" {
+  for_each = toset(["backend", "frontend", "mailer"])
 
-locals {
-  # { masons = ["backend", "frontend"] }  =>  ["masons/backend", "masons/frontend"]
-  ecr_images = toset(flatten([
-    for app, images in var.ecr_repositories : [
-      for image in images : "${app}/${image}"
-    ]
-  ]))
-}
+  name                 = "masons-${each.key}"
+  image_tag_mutability = "IMMUTABLE_WITH_EXCLUSION"
 
-#one repository image
-module "ecr" {
-  source   = "../modules/ecr"
-  for_each = local.ecr_images
+  image_tag_mutability_exclusion_filter {
+    filter      = "main"
+    filter_type = "WILDCARD"
+  }
 
-  name                 = each.key
-  image_tag_mutability = var.ecr_image_tag_mutability
-
-  keep_last_images       = var.ecr_keep_last_images
-  untagged_expire_days   = var.ecr_untagged_expire_days
-  protected_tag_prefixes = var.ecr_protected_tag_prefixes
-  keep_protected_images  = var.ecr_keep_protected_images
-
-  tags = {
-    App     = split("/", each.key)[0]
-    Service = split("/", each.key)[1]
+  image_scanning_configuration {
+    scan_on_push = true
   }
 }
 
+resource "aws_ecr_lifecycle_policy" "masons" {
+  for_each   = aws_ecr_repository.masons
+  repository = each.value.name
 
-# import {
-#   to = module.ecr["masons/backend"].aws_ecr_repository.this
-#   id = "masons/backend"
-# }
-
-# import {
-#   to = module.ecr["masons/frontend"].aws_ecr_repository.this
-#   id = "masons/frontend"
-# }
-
-locals {
-  ecr_repository_arns = [for repo in module.ecr : repo.repository_arn]
+  policy = jsonencode({
+    rules = [{
+      rulePriority = 1
+      description  = "Keep the last 5 images"
+      selection = {
+        tagStatus   = "any"
+        countType   = "imageCountMoreThan"
+        countNumber = 5
+      }
+      action = { type = "expire" }
+    }]
+  })
 }
 
-#Jenkins: push 
-data "aws_iam_policy_document" "ecr_jenkins_push" {
-  statement {
-    sid       = "EcrLogin"
-    actions   = ["ecr:GetAuthorizationToken"]
-    resources = ["*"]
-  }
-
-  statement {
-    sid = "PushPull"
-    actions = [
-      "ecr:BatchCheckLayerAvailability",
-      "ecr:BatchGetImage",
-      "ecr:GetDownloadUrlForLayer",
-      "ecr:InitiateLayerUpload",
-      "ecr:UploadLayerPart",
-      "ecr:CompleteLayerUpload",
-      "ecr:PutImage",
-      "ecr:DescribeImages",
-      "ecr:ListImages",
-    ]
-    resources = local.ecr_repository_arns
-  }
-}
-
-resource "aws_iam_policy" "ecr_jenkins_push" {
-  name        = "ecr-jenkins-push"
-  description = "Jenkins: push/pull images to project ECR repositories"
-  policy      = data.aws_iam_policy_document.ecr_jenkins_push.json
-}
-
-resource "aws_iam_role_policy_attachment" "jenkins_ecr_push" {
+# Jenkins can push and pull
+resource "aws_iam_role_policy_attachment" "jenkins_ecr" {
   role       = aws_iam_role.jenkins.name
-  policy_arn = aws_iam_policy.ecr_jenkins_push.arn
+  policy_arn = "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryPowerUser"
 }
 
-#Team: pull only
-data "aws_iam_policy_document" "ecr_pull" {
-  statement {
-    sid       = "EcrLogin"
-    actions   = ["ecr:GetAuthorizationToken"]
-    resources = ["*"]
-  }
-
-  statement {
-    sid = "PullOnly"
-    actions = [
-      "ecr:BatchCheckLayerAvailability",
-      "ecr:BatchGetImage",
-      "ecr:GetDownloadUrlForLayer",
-      "ecr:DescribeRepositories",
-      "ecr:DescribeImages",
-      "ecr:ListImages",
-    ]
-    resources = local.ecr_repository_arns
-  }
-}
-
-resource "aws_iam_policy" "ecr_pull" {
-  name        = "ecr-pull"
-  description = "Read-only (pull) access to project ECR repositories"
-  policy      = data.aws_iam_policy_document.ecr_pull.json
-}
-
-resource "aws_iam_group_policy_attachment" "team_ecr_pull" {
-  group      = aws_iam_group.engineers.name
-  policy_arn = aws_iam_policy.ecr_pull.arn
+# Engineers can only pull
+resource "aws_iam_group_policy_attachment" "engineer_ecr" {
+  group      = aws_iam_role.engineers.name
+  policy_arn = "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryPullOnly"
 }
