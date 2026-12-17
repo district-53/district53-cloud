@@ -1,7 +1,9 @@
+# Trivy AVD-AWS-0031 (tags can change): only "main" can, Jenkins moves it to the newest image
+#trivy:ignore:AVD-AWS-0031
 resource "aws_ecr_repository" "masons" {
   for_each = toset(["backend", "frontend", "mailer"])
 
-  name                 = "masons-${each.key}"
+  name                 = "masons/${each.key}"
   image_tag_mutability = "IMMUTABLE_WITH_EXCLUSION"
 
   image_tag_mutability_exclusion_filter {
