@@ -26,6 +26,9 @@ pipeline {
                      type: 'PT_BRANCH', defaultValue: 'main', branchFilter: 'origin/(.*)',
                      useRepository: '.*masons-app.*', sortMode: 'ASCENDING_SMART',
                      selectedValue: 'DEFAULT', quickFilterEnabled: true)
+
+        booleanParam(name: 'ALLOW_VULNERABLE', defaultValue: false,
+                     description: 'Push even if Trivy finds problems. Only for dev. The build turns yellow')
     }
 
     environment {
@@ -91,7 +94,14 @@ pipeline {
                                         sh 'docker build --pull --label "org.opencontainers.image.revision=$TAG" -t "$IMAGE:$TAG" "$SRC"'
                                     }
                                     stage("${s.name}: scan") {
-                                        sh 'trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --no-progress "$IMAGE:$TAG"'
+                                        def scan = 'trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --no-progress --table-mode detailed "$IMAGE:$TAG"'
+                                        if (params.ALLOW_VULNERABLE) {
+                                            catchError(buildResult: 'UNSTABLE', stageResult: 'UNSTABLE') {
+                                                sh scan
+                                            }
+                                        } else {
+                                            sh scan
+                                        }
                                     }
                                     stage("${s.name}: push") {
                                         if (params.APP_BRANCH != 'main') {
