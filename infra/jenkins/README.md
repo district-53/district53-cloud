@@ -12,7 +12,7 @@ jenkins/
 └── pipelines/                      packer, infra, config Jenkinsfiles
 ```
 
-## Jobs
+## Hall of Tourneys Jobs
 
 | Job | Does | Main parameters |
 |---|---|---|
@@ -22,6 +22,23 @@ jenkins/
 
 Every job has `BRANCH`: the district53-cloud branch to run, so a PR can be tested before merge.
 The first run of a new job only loads the parameters; after that use **Build with Parameters**.
+
+## Masons Job
+
+Checks masons-app `main` every 5 minutes. Each image is tagged with the last commit that changed its folder
+(`app/frontend`, `app/backend`, `app/mailer`). If ECR already has that tag, the service is skipped.
+
+| Branch | What happens |
+|---|---|
+| `main` | build → Trivy scan → push `<commit>` and `main` |
+| any other | build → Trivy scan, nothing is pushed |
+
+**When it fails:** open the red stage, for example `backend: scan`.
+- `build`: the Dockerfile or the code is broken, run `docker build app/backend` locally.
+- `scan`: Trivy found a HIGH or CRITICAL issue that has a fix. Update the package or the base image.
+- `push`: check that the ECR repository exists and that `account-setup` is applied.
+
+A failed service is built again on the next run, the others are not.
 
 ## Open Jenkins
 

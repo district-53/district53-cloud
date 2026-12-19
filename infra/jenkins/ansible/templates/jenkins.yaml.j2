@@ -10,12 +10,14 @@ jenkins:
   systemMessage: >-
     <h2>District 53 · Hall of Tourneys</h2>
     <p>
-    <a href="https://district53.pp.ua">App</a> ·
-    <a href="https://github.com/district-53/district53-cloud">Infra repo</a> ·
-    <a href="https://github.com/district-53/district53-local">App repo</a>
+    <a href="https://district53.pp.ua">Hall of Tourneys</a> ·
+    <a href="https://github.com/district-53/district53-cloud">Hall of Tourneys infra repo</a> ·
+    <a href="https://github.com/district-53/district53-local">Hall of Tourneys app repo</a> ·
+    <a href="https://github.com/district-53/masons-app">Masons app repo</a>.
+    <a href="https://github.com/district-53/masons-infra">Masons infra repo</a>
     </p>
-    <p><b>packer</b> builds images → <b>infra</b> creates servers → <b>config</b> configures them and deploys the app.</p>
-    <p><i>Configured by Ansible and JCasC. Changes made in the UI are lost when Jenkins is rebuilt.</i></p>
+    <p><b>packer</b> builds images → <b>infra</b> creates servers → <b>config</b> configures them and deploys the Hall of Tourneys app.</p>
+    <p><b>images</b> builds the Masons' Docker images and pushes them to ECR.</p>
   numExecutors: 2
   securityRealm:
     local:
@@ -68,7 +70,8 @@ jobs:
       def jobs = [
         packer: 'Builds AMIs with Packer (base, db, app, lb). <b>validate</b> only checks the templates.',
         infra: 'Terraform for one environment: <b>plan</b>, <b>apply</b> (asks for approval), or <b>stop</b> / <b>start</b> its servers.',
-        config: 'Ansible: configures all servers of one environment and deploys the app.'
+        config: 'Ansible: configures all servers of one environment and deploys the app.',
+        images: 'Builds the masons-app images, scans them with Trivy and pushes <b>main</b> to ECR. Checks main for new commits every 5 minutes.'
       ]
       jobs.each { jobName, jobText ->
         pipelineJob(jobName) {

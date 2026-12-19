@@ -91,6 +91,26 @@
         state: present
         update_cache: true
 
+    - name: Install Docker
+      ansible.builtin.apt:
+        name:
+          - docker.io
+          - docker-buildx
+        state: present
+
+    - name: Start Docker
+      ansible.builtin.systemd:
+        name: docker
+        enabled: true
+        state: started
+
+    - name: Let Jenkins use Docker
+      ansible.builtin.user:
+        name: jenkins
+        groups: docker
+        append: true
+      notify: Restart Jenkins
+
     - name: Terraform provider cache
       ansible.builtin.file:
         path: /var/lib/jenkins/.terraform.d/plugin-cache
